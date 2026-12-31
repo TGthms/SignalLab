@@ -1,4 +1,4 @@
-# Signal Lab audio protocol v2
+# Signal Lab audio protocol
 
 An experimental format for data over audio. It is separate from EAS/SAME and is not encryption.
 
@@ -70,3 +70,11 @@ Locked frames use tone transitions to follow modest differences between device s
 Version 1 bodies begin with the same 7-byte version/length fields followed immediately by metadata and payload, then full-body CRC. They use the same whitening. The decoder accepts v1 but labels it as legacy: no total, copy index, transfer ID, or opening checksum exists in that format.
 
 SAME uses its original preamble, frequencies, data rate, and three-burst repetition. The decoder counts separate burst sample positions, compares parsed headers, and reports incomplete or conflicting sets. SAME has no CRC field, and Signal Lab does not add one.
+
+## 1.4 extensions
+
+With correction off, v2 framing stays byte-for-byte compatible. For version 3 or 4 the same 21-byte header carries the original metadata and payload lengths. After the header, split metadata + payload + full-frame CRC into blocks of up to 247 (v3) or 223 (v4) bytes. Append 8 or 32 Reed–Solomon parity bytes to each block using GF(256), primitive polynomial 0x11d, generator base 0. The final block can be shorter. Whiten after parity generation. On receipt, undo whitening, validate the header and lengths, repair each block, then validate the original full-frame CRC before using content. No recovery of damaged synchronization or header bits is implied.
+
+OOK encodes one bit per symbol with silence or an 1800 Hz tone. 4-FSK uses two bits per symbol with the least significant bit first, mapping values 0 through 3 to 900, 1500, 2100 and 2700 Hz. Both use 10% attack and decay ramps per symbol.
+
+Chat uses one balanced BFSK v2 text copy with metadata `{"kind":"text","chat":1}`. Explicit receipt packets include an additional `ack` field containing the referenced transfer ID, with a check mark payload. They are unencrypted and unauthenticated. No incoming packet triggers automatic playback.

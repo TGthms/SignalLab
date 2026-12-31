@@ -1,3 +1,4 @@
+import {protect,repair,wireSize} from './fec.mjs';
 /* Signal Lab audio modem. Pure DSP and framing; shared by the app, worker and tests. */
 export const PROFILES = {
   balanced: { name: 'Balanced', baud: 300, zero: 1200, one: 2400 },
@@ -8,6 +9,7 @@ export const PROFILES = {
 export const MAX_PAYLOAD = 8192;
 // Phase modes keep the same payload bit rate; DQPSK carries two bits per symbol.
 export function phaseProfile(profile, modulation='bfsk', carrier=1800) {
+  if(modulation==='ook'||modulation==='4fsk')return {...profile,modulation,carrier:1800};
   return modulation==='bfsk' ? profile : {...profile, modulation, carrier:carrier===20500?20500:1800};
 }
 
@@ -38,7 +40,7 @@ export function packet(payload, meta, transmission = {}) {
   if (![1,2,3].includes(total) || !Number.isInteger(index) || index < 0 || index >= total) throw new Error('Invalid repetition plan.');
   if (!/^[a-f0-9]{16}$/i.test(id)) throw new Error('A transfer ID must contain 16 hex digits.');
   const body = new Uint8Array(21 + m.length + payload.length), v = new DataView(body.buffer);
-  body[0]=2; v.setUint16(1,m.length); v.setUint32(3,payload.length);
+  body[0]=transmission.fec===32?4:transmission.fec===8?3:2; v.setUint16(1,m.length); v.setUint32(3,payload.length);
   body[7]=total;body[8]=index;
   for(let i=0;i<8;i++)body[9+i]=parseInt(id.slice(i*2,i*2+2),16);
   v.setUint32(17,crc32(body.subarray(0,17)));
@@ -48,10 +50,26 @@ export function packet(payload, meta, transmission = {}) {
   const start=preamble+4,bytes=new Uint8Array(start+body.length+4);bytes.fill(0x55,0,preamble);
   bytes.set([0x53,0x4c,0x41,0x42],preamble);bytes.set(body,start);
   new DataView(bytes.buffer).setUint32(bytes.length-4,crc32(body));
-  let state=0x1a2b3c4d;for(let i=start;i<bytes.length;i++){state=scrambleStep(state);bytes[i]^=state&255;}
-  return bytes;
+  const encoded=body[0]===2?bytes:protect(bytes,start+21,transmission.fec);
+  let state=0x1a2b3c4d;for(let i=start;i<encoded.length;i++){state=scrambleStep(state);encoded[i]^=state&255;}
+  return encoded;
+}
+export function keyedSample(index,spb,bytes,profile,sr,amplitude=.65){
+  const width=profile.modulation==='ook'?1:2;
+  const symbol=Math.floor((index+.49999)/(spb*width)),at=symbol*width;
+  const value=(bytes[at>>3]>>(at&7))&((1<<width)-1);
+  if(width===1&&!value)return 0;
+  const hz=width===1?1800:900+value*600;
+  const x=(index-Math.round(at*spb))/(width*spb);
+  return amplitude*Math.sin(2*Math.PI*index*hz/sr)*Math.max(0,Math.min(1,x*10,(1-x)*10));
 }
 export function modulate(bytes, profile=PROFILES.balanced, sampleRate=48000, amplitude=.65) {
+  if(['ook','4fsk'].includes(profile.modulation)){
+    const pad=Math.round(.18*sampleRate),spb=sampleRate/profile.baud;
+    const audio=new Float32Array(2*pad+Math.ceil(bytes.length*8*spb));
+    for(let i=0;i<Math.round(bytes.length*8*spb);i++)audio[i+pad]=keyedSample(i,spb,bytes,profile,sampleRate,amplitude);
+    return audio;
+  }
   if(profile.modulation && profile.modulation!=='bfsk') {
     const bits=profile.modulation==='dqpsk'?2:1, sps=sampleRate*bits/profile.baud, padding=Math.round(sampleRate*.18);
     const out=new Float32Array(padding*2+Math.ceil(bytes.length*8/bits*sps));
@@ -185,22 +203,27 @@ class Demodulator {
       } else {
         if(t.bytes.length===7) {
           const a=Uint8Array.from(t.bytes),v=new DataView(a.buffer),ml=v.getUint16(1),pl=v.getUint32(3);
-          if(![1,2].includes(a[0])||ml>1024||pl>MAX_PAYLOAD||ml<2){this.reset(t);return;}
-          t.expected=(a[0]===2?21:7)+ml+pl+4;
+          if(![1,2,3,4].includes(a[0])||ml>1024||pl>MAX_PAYLOAD||ml<2){this.reset(t);return;}
+          t.expected=(a[0]===1?7:21)+wireSize(ml+pl+4,a[0]);
         }
-        if(t.bytes[0]===2 && t.bytes.length===21) {
+        if(t.bytes[0]>=2 && t.bytes.length===21) {
           const a=Uint8Array.from(t.bytes),v=new DataView(a.buffer);
           if(![1,2,3].includes(a[7])||a[8]>=a[7]||crc32(a.subarray(0,17))!==v.getUint32(17)){this.reset(t);return;}
-          t.validHeader={protocol:'custom',version:2,profile:this.profile.name,modulation:this.profile.modulation||'bfsk',total:a[7],index:a[8],id:Array.from(a.subarray(9,17),b=>b.toString(16).padStart(2,'0')).join(''),payloadLength:v.getUint32(3),metadataLength:v.getUint16(1),samplePosition:Math.round(this.tick*this.hop)};this.onHeader?.(t.validHeader);
+          t.validHeader={protocol:'custom',version:a[0],wireLength:t.expected-21,profile:this.profile.name,modulation:this.profile.modulation||'bfsk',total:a[7],index:a[8],id:Array.from(a.subarray(9,17),b=>b.toString(16).padStart(2,'0')).join(''),payloadLength:v.getUint32(3),metadataLength:v.getUint16(1),samplePosition:Math.round(this.tick*this.hop)};this.onHeader?.(t.validHeader);
         }
         if(t.expected&&t.bytes.length===t.expected) {
-          const a=Uint8Array.from(t.bytes),v=new DataView(a.buffer),end=a.length-4;
+          let a=Uint8Array.from(t.bytes),corrected=0;
+          if(a[0]>2){
+            try{({data:a,corrected}=repair(a));}
+            catch{this.onReject?.(t.validHeader);this.reset(t);return;}
+          }
+          const v=new DataView(a.buffer),end=a.length-4;
           if(crc32(a.subarray(0,end))===v.getUint32(end)) {
             try {
-              const ml=v.getUint16(1),start=a[0]===2?21:7,meta=JSON.parse(dec.decode(a.subarray(start,start+ml)));
+              const ml=v.getUint16(1),start=a[0]>=2?21:7,meta=JSON.parse(dec.decode(a.subarray(start,start+ml)));
               if(!meta||typeof meta!=='object'||Array.isArray(meta))throw Error();
-              const transmission=a[0]===2?{id:Array.from(a.subarray(9,17),b=>b.toString(16).padStart(2,'0')).join(''),total:a[7],index:a[8]}:null;
-              this.onFrame({protocol:'custom',version:a[0],profile:this.profile.name,modulation:this.profile.modulation||'bfsk',carrier:this.profile.carrier||null,meta,payload:a.slice(start+ml,end),crc:crc32(a.subarray(0,end)),transmission,samplePosition:Math.round(this.tick*this.hop)});
+              const transmission=a[0]>=2?{id:Array.from(a.subarray(9,17),b=>b.toString(16).padStart(2,'0')).join(''),total:a[7],index:a[8]}:null;
+              this.onFrame({protocol:'custom',corrected,version:a[0],profile:this.profile.name,modulation:this.profile.modulation||'bfsk',carrier:this.profile.carrier||null,meta,payload:a.slice(start+ml,end),crc:crc32(a.subarray(0,end)),transmission,samplePosition:Math.round(this.tick*this.hop)});
             }catch{}
           }else if(t.validHeader)this.onReject?.(t.validHeader);
           this.reset(t);
@@ -274,9 +297,45 @@ class PhaseDemodulator extends Demodulator {
     const cut=Math.max(0,Math.round(this.tick*this.hop)-this.base);this.buffer=all.slice(cut);this.base+=cut;
   }
 }
+// Eight symbol offsets share the parser used by the older modem profiles.
+class KeyedReceiver extends Demodulator {
+  constructor(sr,p,...args){
+    super(sr,p,...args);
+    this.width=p.modulation==='ook'?1:2;
+    this.hop=this.width*this.spb/8;
+    this.n=Math.round(this.hop*6.4);
+    this.tones=(this.width===1?[1800]:[900,1500,2100,2700]).map(hz=>{
+      const angles=Float64Array.from({length:this.n},(_,j)=>2*Math.PI*hz*j/sr);
+      return [angles.map(Math.cos),angles.map(Math.sin)];
+    });
+  }
+  feed(chunk){
+    const all=new Float32Array(this.buffer.length+chunk.length);
+    all.set(this.buffer);all.set(chunk,this.buffer.length);
+    let offset;
+    while((offset=Math.round(this.tick*this.hop)-this.base)+this.n<=all.length){
+      const t=this.track[this.tick%8];
+      let strongest=0,symbol=0;
+      for(let i=0;i<this.tones.length;i++){
+        const [c,s]=this.tones[i];let x=0,y=0;
+        for(let j=0;j<this.n;j++){x+=all[offset+j]*c[j];y+=all[offset+j]*s[j];}
+        const power=(x*x+y*y)/(this.n*this.n);
+        if(power>strongest){strongest=power;symbol=i;}
+      }
+      if(this.width===1){
+        t.peak=Math.max(strongest,(t.peak||0)*.98);
+        symbol=strongest>Math.max(this.sensitivity.floor,t.peak*.22)?1:0;
+      }
+      this.accept(t,symbol&1,this.width===1?t.peak:strongest);
+      if(this.width===2)this.accept(t,symbol>>1,strongest);
+      this.tick++;
+    }
+    this.buffer=all.slice(offset);this.base+=offset;
+  }
+}
 export class Receiver {
   constructor(sr,onFrame,onProgress,profiles=Object.values(PROFILES),onHeader,options={}) {
-    this.demods=profiles.map(p=>new (p.modulation && p.modulation!=='bfsk'?PhaseDemodulator:Demodulator)(sr,p,onFrame,onProgress,onHeader,options));
+    this.demods=profiles.map(p=>new (['ook','4fsk'].includes(p.modulation)?KeyedReceiver:p.modulation && p.modulation!=='bfsk'?PhaseDemodulator:Demodulator)(sr,p,onFrame,onProgress,onHeader,options));
   }
   setSensitivity(value){for(const d of this.demods)d.setSensitivity(value);}
   feed(samples){for(const d of this.demods)d.feed(samples);}

@@ -1,4 +1,4 @@
-import {crc32,PROFILES,customPreambleBytes} from './codec.mjs?v=0.3.8';
+import {crc32,PROFILES,customPreambleBytes} from './codec.mjs?v=1.4.0';
 
 // Repetition is part of the wire protocol, not a timer or a UI assumption.
 export class TransferTracker {
@@ -13,9 +13,10 @@ export class TransferTracker {
     if(t.total!==h.total||t.payloadLength!==h.payloadLength){t.state='conflict';this.emit(t);return;}
     if(Number.isFinite(h.samplePosition)&&Number.isFinite(h.metadataLength)&&!t.deadline){
       const baud=Object.values(PROFILES).find(p=>p.name===h.profile)?.baud||300;
-      const rest=(h.metadataLength+h.payloadLength+4)*8/baud;
+      const remaining=h.wireLength??(h.metadataLength+h.payloadLength+4);
+      const rest=remaining*8/baud;
       // Use the longest lead for future copies so v0.2.2 senders also fit.
-      const full=(Math.max(32,customPreambleBytes({baud}))+4+21+h.metadataLength+h.payloadLength+4)*8/baud+.36;
+      const full=(Math.max(32,customPreambleBytes({baud}))+4+21+remaining)*8/baud+.36;
       t.deadlineSeconds=h.samplePosition/h.sampleRate+rest+(h.total-h.index-1)*(full+.65)+1;
       t.deadline=Number.isFinite(t.deadlineSeconds);
     }

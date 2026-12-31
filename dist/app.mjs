@@ -1,20 +1,21 @@
+import {workbench} from './workbench.mjs';
 import {setupLessons} from './learn.mjs';
 import {experiment,monitor} from './instruments.mjs';
 import qrCode from './qr.js';
 import './offline.mjs';
-import {formatDate,formatNumber,formatUnit,getLocale,setLocalizedAttribute,setLocalizedParts,setLocalizedText,translate} from './i18n.mjs?v=1.0.0';
+import {formatDate,formatNumber,formatUnit,getLocale,setLocalizedAttribute,setLocalizedParts,setLocalizedText,translate} from './i18n.mjs?v=1.4.0';
 import {EAS_EVENTS,EVENT_GROUPS,eventExplanation} from './eas-events.mjs?v=0.1.0';
 import {eventTranslations} from './event-localization.mjs?v=0.1.0';
-import {lessonSignal,relativeSpectrum} from './lesson-signal.mjs?v=0.4.0';
-import {readWavInfo,readWavChunks} from './wav-reader.mjs?v=0.4.0';
-import {createReceiverLink,readReceiverLink} from './share-settings.mjs?v=0.4.0';
-import {makeDemo} from './demo.mjs?v=0.3.8';
-import {customDuration} from './signal-plan.mjs?v=0.3.8';
-import {createCustomStream,writeWavChunks} from './custom-stream.mjs?v=0.3.8';
+import {lessonSignal,relativeSpectrum} from './lesson-signal.mjs?v=1.4.0';
+import {readWavInfo,readWavChunks} from './wav-reader.mjs?v=1.4.0';
+import {createReceiverLink,readReceiverLink} from './share-settings.mjs?v=1.4.0';
+import {makeDemo} from './demo.mjs?v=1.4.0';
+import {customDuration} from './signal-plan.mjs?v=1.4.0';
+import {createCustomStream,writeWavChunks} from './custom-stream.mjs?v=1.4.0';
 import {MORSE,MORSE_FREQUENCY,morsePlan,morseSignal} from './morse.mjs?v=0.2.5';
-import {parseSame,PROFILES,phaseProfile,MAX_PAYLOAD,customPreambleBytes,packet,modulate,joinAudio,sameBytes,sameHeader,wav} from './codec.mjs?v=0.3.8';
+import {parseSame,PROFILES,phaseProfile,MAX_PAYLOAD,customPreambleBytes,packet,modulate,joinAudio,sameBytes,sameHeader,wav} from './codec.mjs?v=1.4.0';
 import {attachCapture,resumeAudioContext,configureAudioSession,releaseMicrophone,ListeningWakeLock} from './capture.mjs?v=0.2.5';
-import {measureInput,PcmHistory} from './reception.mjs?v=0.4.0';
+import {measureInput,PcmHistory} from './reception.mjs?v=1.4.0';
 import {describeLocation,searchLocations,STATES,PARTITIONS} from './locations.mjs?v=0.3.0';
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -67,11 +68,16 @@ function applyTheme(){const theme=themePreference==='system'?(colorQuery.matches
 $('#theme').onclick=()=>{themePreference=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('signal-lab-theme',themePreference);}catch{}applyTheme();};
 colorQuery.addEventListener('change',()=>{if(themePreference==='system')applyTheme();});applyTheme();
 
-function showPage(next){
+let tools;
+function showPage(next,tool){
+  if(page==='tools'){
+    tools?.leave();
+    if(chatSending)stopPlayback();
+  }
   const previous=page;
-  page=['encoder','decoder','learn','history'].includes(next)?next:'encoder';
+  page=['encoder','decoder','learn','history','tools'].includes(next)?next:'encoder';
   $$('.page').forEach(n=>n.hidden=n.id!==`page-${page}`);$$('.nav').forEach(n=>{n.classList.toggle('active',n.dataset.page===page);n.setAttribute('aria-current',n.dataset.page===page?'page':'false');});
-  const hash=page==='learn'?`#learn/${lesson}`:`#${page}`;if(location.hash!==hash){const method=location.hash?'pushState':'replaceState';window.history[method](null,'',hash);}
+  const hash=page==='tools'?'#tools/'+(tool||'analyzer'):page==='learn'?`#learn/${lesson}`:`#${page}`;if(location.hash!==hash){const method=location.hash?'pushState':'replaceState';window.history[method](null,'',hash);}
   if(previous!==page){window.scrollTo(0,0);const active=document.activeElement;if(active?.closest('.page')?.hidden){const heading=$(`#page-${page} h1`);heading.tabIndex=-1;heading.focus({preventScroll:true});}}
   updateInspector();updateLayout();
   if(page==='learn'){
@@ -79,6 +85,7 @@ function showPage(next){
     if(lesson==='modem')updateExperiment();
     if(lesson==='channel')queueSimulation();
   }
+  if(page==='tools'){tools.show(tool);window.scrollTo(0,0);}
   if(page==='decoder')updateReceiverMonitor();
   if(page==='encoder'&&!listening&&!playing){setPlayUI();updatePreview();}requestAnimationFrame(drawScope);
 }
@@ -89,7 +96,7 @@ $('.brand').onclick=e=>{e.preventDefault();showPage('encoder');window.scrollTo(0
 $$('[data-lesson]').forEach(n=>n.onclick=()=>openLesson(n.dataset.lesson));
 function openDeviceGuide(){openLesson('modem');const details=$('#device-research');details.open=true;details.scrollIntoView({block:'start'});}
 $('#open-device-research').onclick=openDeviceGuide;$('#open-device-guide').onclick=openDeviceGuide;
-window.addEventListener('hashchange',()=>{const [next,topic]=location.hash.slice(1).split('/');if(next==='learn')openLesson(topic||lesson);else showPage(next);});
+window.addEventListener('hashchange',()=>{const [next,topic]=location.hash.slice(1).split('/');if(next==='learn')openLesson(topic||lesson);else showPage(next,topic);});
 const narrow=matchMedia('(max-width:760px)');
 function moveMonitor(){
   const panel=$('.scope-panel'), drawer=$('#mobile-monitor');
@@ -105,8 +112,9 @@ function updateLayout(){
   if(narrow.matches && page==='encoder'){
     if(timeline.previousElementSibling!==$('#transmit-actions'))$('#transmit-actions').after(timeline);
   }else if(timeline.parentElement!==$('.scope-panel'))$('.scope-plot').after(timeline);
-  $('#mobile-monitor').hidden=!narrow.matches||((page==='learn'||page==='history')&&!listening&&!playing);
+  $('#mobile-monitor').hidden=page==='tools'||!narrow.matches||((page==='learn'||page==='history')&&!listening&&!playing);
   $('#prepare-receiver').disabled=listening||busy;
+  $('.app-layout').classList.toggle('workbench',page==='tools');
   $('.app-layout').classList.toggle('reading',(page==='learn'||page==='history')&&!listening&&!playing);}
 function updateInspector(){
   const sameMode=mode==='same'&&page==='encoder',morseMode=mode==='morse'&&page==='encoder';$('#rail-location').hidden=!sameMode;
@@ -215,9 +223,9 @@ function renderStudy(){
     field.setAttribute('aria-errormessage','field-error');
     const link=uiEl('button','text-button',e.message);
     link.onclick=()=>field.focus();
-    error.append(link);study.hidden=true;return;
+    error.append(link);study.hidden=true;tools?.updateHeader(null);return;
   }
-  study.hidden=false;
+  study.hidden=false;tools?.updateHeader(header);
   if(!study.open)return;
   const segments=$('#segments'),sequence=$('#sequence'),detail=$('#study-detail'),areas=$('#areas');
   segments.replaceChildren();sequence.replaceChildren();areas.replaceChildren();
@@ -263,7 +271,14 @@ $('#study-test').onclick=()=>{if(mode==='same')$('#loopback').click();};
 function currentHeader(){return sameHeader({origin:$('#origin').value,event:$('#event').value,locations:$('#locations').value,duration:$('#duration').value,sender:$('#sender').value,date:$('#auto-time').checked?new Date():new Date($('#issued').value+'Z')});}
 updateUTC();
 function attentionSignal(sr){const a=new Float32Array(sr*8);for(let i=0;i<a.length;i++){const ramp=Math.min(1,i/(sr*.01),(a.length-1-i)/(sr*.01));a[i]=.32*(Math.sin(2*Math.PI*853*i/sr)+Math.sin(2*Math.PI*960*i/sr))*ramp;}return a;}
-function customPlan(probe=false){const {data,meta}=probe?{data:utf.encode('SL'),meta:{kind:'text',mime:'text/plain'}}:payload();const id=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');return {data,meta,id,total:probe?1:+$('#repeat').value,profile:phaseProfile(PROFILES[$('#profile').value],$('#modulation').value,+$('#carrier').value)};}
+const phased=m=>m==='dbpsk'||m==='dqpsk';
+const rxValue=(m,c)=>phased(m)?m+':'+c:m;
+function txProfile(){
+  const method=$('#modulation').value;
+  return {...phaseProfile(PROFILES[$('#profile').value],method,+$('#carrier').value),fec:+$('#fec').value};
+}
+$('#fec').oninput=()=>updatePreview();
+function customPlan(probe=false){const {data,meta}=probe?{data:utf.encode('SL'),meta:{kind:'text',mime:'text/plain'}}:payload();const id=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');return {data,meta,id,total:probe?1:+$('#repeat').value,profile:txProfile()};}
 function buildSignal(){
   const sr=48000;
   if(mode==='morse')return morseSignal($('#morse-message').value,+$('#morse-wpm').value,sr);
@@ -305,16 +320,18 @@ function updatePreview(){
   const size=kind==='file'?(payloadFile?.data.length||0):utf.encode($('#message').value).length;
   $('#byte-count').textContent=formatNumber(size);$('#byte-count').style.color=size>MAX_PAYLOAD?'var(--accent)':'';
   $('#profile-help').textContent={balanced:'Start here for short transfers between nearby devices.',resilient:'Longer symbols for a noisy channel. Three times the transfer time.',fast:'For clean recordings and controlled conditions. Shorter, less forgiving symbols.'}[$('#profile').value];
-  const total=+$('#repeat').value,modulation=$('#modulation').value,carrier=+$('#carrier').value;$('#carrier-field').hidden=modulation==='bfsk';const high=modulation!=='bfsk'&&carrier===20500;setLocalizedText($('#signal-high span'),'{modulation} · {frequency} kHz',{modulation:modulation==='bfsk'?'DBPSK':modulation.toUpperCase(),frequency:formatNumber(20.5,{minimumFractionDigits:1,maximumFractionDigits:1})});for(const [id,selected] of [['signal-standard',modulation==='bfsk'],['signal-high',high]]){const button=$('#'+id);button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));}$('#open-device-guide').hidden=!high;$('#signal-choice-help').textContent=high?'A 20.5 kHz signal can be harder to hear, but some people and animals can hear it. Start low; device support varies.':modulation==='bfsk'?'Two distinct pitches carry your message. Choose high frequency to explore a different sound.':'The carrier is audible. Choose high frequency to explore 20.5 kHz.';$('#modulation-help').firstChild.textContent={bfsk:'BFSK uses two pitches. Match this setting in the receiver. ',dbpsk:'DBPSK uses changes in carrier phase. Match this setting in the receiver. ',dqpsk:'DQPSK sends two bits per phase change. Match this setting in the receiver. '}[modulation];setLocalizedText($('.transmission-settings summary span'),'{modulation}{carrier} · {profile} · {total} {copyWord}',{modulation:modulation.toUpperCase(),carrier:modulation==='bfsk'?'':` · ${formatNumber(carrier/1000,{minimumFractionDigits:1,maximumFractionDigits:1})} kHz`,profile:{source:pSource($('#profile').value)},total:formatNumber(total),copyWord:copyWord(total)});setLocalizedText($('#repeat-help'),total===1?'The receiver expects one copy and checks its CRC-32 checksum.':'The header announces {total} copies. Each must pass CRC-32 and match before the transfer is fully verified.',{total});
-  const receiverChoices={bfsk:'Standard · BFSK','dbpsk:1800':'Audible · DBPSK · 1.8 kHz','dbpsk:20500':'High frequency · DBPSK · 20.5 kHz','dqpsk:1800':'Audible · DQPSK · 1.8 kHz','dqpsk:20500':'High frequency · DQPSK · 20.5 kHz'};
-  const receiverChoice=receiverChoices[modulation==='bfsk'?'bfsk':`${modulation}:${carrier}`];
+  const total=+$('#repeat').value,modulation=$('#modulation').value,carrier=phased(modulation)?+$('#carrier').value:1800;$('#carrier-field').hidden=!phased(modulation);const high=phased(modulation)&&carrier===20500;setLocalizedText($('#signal-high span'),'{modulation} · {frequency} kHz',{modulation:!phased(modulation)?'DBPSK':modulation.toUpperCase(),frequency:formatNumber(20.5,{minimumFractionDigits:1,maximumFractionDigits:1})});for(const [id,selected] of [['signal-standard',modulation==='bfsk'],['signal-high',high]]){const button=$('#'+id);button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));}$('#open-device-guide').hidden=!high;$('#signal-choice-help').textContent=high?'A 20.5 kHz signal can be harder to hear, but some people and animals can hear it. Start low; device support varies.':modulation==='bfsk'?'Two distinct pitches carry your message. Choose high frequency to explore a different sound.':'The carrier is audible. Choose high frequency to explore 20.5 kHz.';$('#modulation-help').firstChild.textContent={ook:'OOK · 0 / 1 ', '4fsk':'4-FSK · 00 / 01 / 10 / 11 ',bfsk:'BFSK uses two pitches. Match this setting in the receiver. ',dbpsk:'DBPSK uses changes in carrier phase. Match this setting in the receiver. ',dqpsk:'DQPSK sends two bits per phase change. Match this setting in the receiver. '}[modulation];setLocalizedText($('.transmission-settings summary span'),'{modulation}{carrier} · {profile} · {total} {copyWord}',{modulation:modulation.toUpperCase(),carrier:modulation==='bfsk'?'':` · ${formatNumber(carrier/1000,{minimumFractionDigits:1,maximumFractionDigits:1})} kHz`,profile:{source:pSource($('#profile').value)},total:formatNumber(total),copyWord:copyWord(total)});setLocalizedText($('#repeat-help'),total===1?'The receiver expects one copy and checks its CRC-32 checksum.':'The header announces {total} copies. Each must pass CRC-32 and match before the transfer is fully verified.',{total});
+  const receiverChoices={ook:'OOK','4fsk':'4-FSK',bfsk:'Standard · BFSK','dbpsk:1800':'Audible · DBPSK · 1.8 kHz','dbpsk:20500':'High frequency · DBPSK · 20.5 kHz','dqpsk:1800':'Audible · DQPSK · 1.8 kHz','dqpsk:20500':'High frequency · DQPSK · 20.5 kHz'};
+  const receiverChoice=receiverChoices[rxValue(modulation,carrier)];
   setLocalizedText($('#receiver-choice'),receiverChoice);
-  const p=mode==='same'?PROFILES.same:phaseProfile(PROFILES[$('#profile').value],modulation,carrier);
-  if(!listening){$('#scope-frequency').textContent=mode==='morse'?'700 Hz':mode==='same'?`${formatNumber(1.56,{minimumFractionDigits:2,maximumFractionDigits:2})} / ${formatNumber(2.08,{minimumFractionDigits:2,maximumFractionDigits:2})} kHz`:modulation==='bfsk'?`${formatNumber(1.2,{minimumFractionDigits:1,maximumFractionDigits:1})} / ${formatNumber(2.4,{minimumFractionDigits:1,maximumFractionDigits:1})} kHz`:`${formatNumber(carrier/1000,{minimumFractionDigits:1,maximumFractionDigits:1})} kHz`;$('#scope-protocol').textContent=mode==='morse'?'MORSE / OOK':mode==='same'?'SAME / AFSK':`${modulation.toUpperCase()} / v2`;setLocalizedText($('#scope-rate'),mode==='morse'?'{rate} WPM':'{rate} bit/s',{rate:formatNumber(mode==='morse'?+$('#morse-wpm').value:p.baud,{minimumFractionDigits:mode==='same'?2:0,maximumFractionDigits:mode==='same'?2:0})});}
+  const p=mode==='same'?PROFILES.same:txProfile();
+  if(mode==='custom'&&p.fec) $('.transmission-settings summary span').append(' · RS +'+p.fec);
+  if(!listening){$('#scope-frequency').textContent=mode==='morse'?'700 Hz':mode==='same'?`${formatNumber(1.56,{minimumFractionDigits:2,maximumFractionDigits:2})} / ${formatNumber(2.08,{minimumFractionDigits:2,maximumFractionDigits:2})} kHz`:modulation==='bfsk'?`${formatNumber(1.2,{minimumFractionDigits:1,maximumFractionDigits:1})} / ${formatNumber(2.4,{minimumFractionDigits:1,maximumFractionDigits:1})} kHz`:`${formatNumber(carrier/1000,{minimumFractionDigits:1,maximumFractionDigits:1})} kHz`;$('#scope-protocol').textContent=mode==='morse'?'MORSE / OOK':mode==='same'?'SAME / AFSK':`${modulation.toUpperCase()} / v${p.fec===32?4:p.fec?3:2}`;setLocalizedText($('#scope-rate'),mode==='morse'?'{rate} WPM':'{rate} bit/s',{rate:formatNumber(mode==='morse'?+$('#morse-wpm').value:p.baud,{minimumFractionDigits:mode==='same'?2:0,maximumFractionDigits:mode==='same'?2:0})});}
   try{
     let seconds,signalSize=size;
     if(mode==='custom'){
       const {data,meta}=payload();
+      if(!listening&&modulation==='4fsk')$('#scope-frequency').textContent='0.9 – 2.7 kHz';
       seconds=customDuration(data,meta,p,total);
       if(!playing&&!listening){previewRate=p.carrier===20500?48000:12000;previewSamples=modulate(packet(data.slice(0,160),meta,{preambleBytes:customPreambleBytes(p)}),p,previewRate);}
     }else if(mode==='morse'){
@@ -341,7 +358,7 @@ function updatePreview(){
 $('#copy-settings').onclick=()=>copyText(refreshSettingsLink());
 $('.share-settings').addEventListener('toggle',()=>{if($('.share-settings').open)refreshSettingsLink();});
 $('#signal-standard').onclick=()=>{$('#modulation').value='bfsk';$('#carrier').value='1800';updatePreview();};
-$('#signal-high').onclick=()=>{if($('#modulation').value==='bfsk')$('#modulation').value='dbpsk';$('#carrier').value='20500';updatePreview();};
+$('#signal-high').onclick=()=>{if(!phased($('#modulation').value))$('#modulation').value='dbpsk';$('#carrier').value='20500';updatePreview();};
 $$('#morse-message,#morse-wpm,#message,#profile,#modulation,#carrier,#origin,#event,#locations,#duration,#sender,#issued,#auto-time,#attention,#speak,#announcement').forEach(n=>n.addEventListener('input',()=>{if(n.id==='morse-wpm'&&!listening){$('#morse-rx-wpm').value=n.value;updateReceiverSettings();}if(n.id==='auto-time')updateUTC();if(n.id==='locations')updateLocations();clearTimeout(previewTimer);previewTimer=setTimeout(updatePreview,120);}));
 // Safari does not consistently restore focus when a native dialog closes.
 for(const [dialogSelector,triggerSelector] of [['#eas-play-dialog','#play'],['#eas-attention-dialog','#attention']]){
@@ -377,6 +394,7 @@ $('#clear-voice').onclick=()=>{voice=null;$('#voice-status').textContent='Record
 $('#probe').onclick=()=>{if(playing)stopPlayback();else if(mode==='custom')startPlayback(true);};
 $('#mic-stop').onclick=()=>{if(listening)stopListening();};
 function setPlayUI(){
+  tools?.sync();
   $('#mic-stop').hidden=!listening;
   $('#freeze').disabled=false;
   if(listening||playing)$('#monitor-summary').textContent=listening?'Microphone · live':'Output · live';
@@ -426,7 +444,7 @@ async function playCustom(plan,token){
   const duration=createCustomStream(plan.data,plan.meta,plan.profile,plan.total,plan.id,c.sampleRate).duration;
   let node,finish=()=>{};
   if(c.audioWorklet && typeof AudioWorkletNode!=='undefined'){
-    try{if(!loadedWorklets.has(c)){await c.audioWorklet.addModule(new URL('./custom-worklet.mjs?v=0.3.8',import.meta.url));loadedWorklets.add(c);}
+    try{if(!loadedWorklets.has(c)){await c.audioWorklet.addModule(new URL('./custom-worklet.mjs?v=1.4.0',import.meta.url));loadedWorklets.add(c);}
     if(token!==playToken)return;
     node=new AudioWorkletNode(c,'signal-lab-custom-transmitter',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[1],processorOptions:plan});}catch(error){if(!c.createScriptProcessor)throw error;}
   }
@@ -445,16 +463,16 @@ async function exportCustom(plan){
   try{await writeWavChunks(generator,append,{cancelled:()=>exportCancelled,onProgress:progress=>setLocalizedText($('#export-status'),'Preparing WAV · {percent}%',{percent:formatNumber(Math.round(progress*100))}),yieldControl:()=>new Promise(resolve=>setTimeout(resolve,0))});if(writer)await writer.close();else download(new Blob(parts,{type:'audio/wav'}),'signal-lab-message.wav','audio/wav');}
   catch(e){if(writer)await writer.abort().catch(()=>{});throw e;}
 }
-async function startPlayback(probe=false){
+async function startPlayback(probe=false,override=null){
   try{
-    const signal=mode==='custom'?null:buildSignal(),plan=mode==='custom'?customPlan(probe):null;
+    const signal=override||mode==='custom'?null:buildSignal(),plan=override||(mode==='custom'?customPlan(probe):null);
     const token=++playToken;
     playing=true;playbackMonitor=null;setPlayUI();
     setAudioSession(listening?'play-and-record':'playback');
     await audioContext();
     if(token!==playToken)return;
     if(plan)await playCustom(plan,token);else if(signal.speech){await playBuffer(signal.head,signal.sr,'SAME headers & attention');if(token!==playToken)return;await speak(signal.speech);if(token!==playToken)return;await playBuffer(signal.tail,signal.sr,'SAME end markers');}else await playBuffer(signal.samples,signal.sr);
-    if(token===playToken){playing=false;source=null;playbackMonitor=null;releaseAudioSession();setPlayUI();updatePreview();}
+    if(token===playToken){playing=false;source=null;playbackMonitor=null;releaseAudioSession();setPlayUI();updatePreview();return true;}
   }catch(e){stopPlayback();toast(err(e),true);}
 }
 $('#play').onclick=()=>{
@@ -488,13 +506,13 @@ function drawExperiment(canvas,values,envelope=false){
 }
 let simulationTimer,simulationWorker;
 function queueSimulation(){
-  $('#sim-carrier-label').hidden=$('#sim-method').value==='bfsk';
+  $('#sim-carrier-label').hidden=!phased($('#sim-method').value);
   clearTimeout(simulationTimer);
   simulationWorker?.terminate();
   $('#sim-result').textContent='Starting…';
   $('#decoded').textContent='—';
   for(const input of $$('#channel input[type=range]')){
-    input.previousElementSibling.textContent=input.id==='sim-filter' && +input.value===24?'Off':formatNumber(+input.value)+(input.id==='sim-filter'?' kHz':'%');
+    input.previousElementSibling.textContent=input.id==='sim-filter' && +input.value===24?'Off':formatNumber(+input.value)+(input.id==='sim-filter'?' kHz':input.id==='sim-damage'?' B':'%');
   }
   simulationTimer=setTimeout(()=>{
     const text=$('#sim-text').value;
@@ -505,12 +523,12 @@ function queueSimulation(){
       for(const plot of $$('#channel canvas'))plot.width=plot.width;
       return;
     }
-    const request={text,rate:$('#sim-rate').value,method:$('#sim-method').value,carrier:+$('#sim-carrier').value,
+    const request={text,damage:+$('#sim-damage').value,fec:+$('#sim-fec').value,rate:$('#sim-rate').value,method:$('#sim-method').value,carrier:+$('#sim-carrier').value,
       noise:+$('#sim-noise').value/100,echo:+$('#sim-echo').value/100,gain:+$('#sim-gain').value/100,cutoff:+$('#sim-filter').value};
     function render(result){
       drawExperiment($('#clean'),result.clean,true);drawExperiment($('#wet'),result.wet,true);
       $('#decoded').textContent=result.decoded??'—';
-      $('#sim-result').textContent=result.decoded===text?'Payload verified':result.rejected?'CRC failed':'Not detected';
+      $('#sim-result').textContent=result.decoded===text?translate('Payload verified')+(request.fec?' · '+translate('Corrected bytes')+' '+result.corrected:''):result.rejected?'CRC failed':'Not detected';
     }
     try{
       const worker=new Worker(new URL('./channel-worker.mjs',import.meta.url),{type:'module'});
@@ -524,7 +542,11 @@ function queueSimulation(){
 $('#channel').oninput=queueSimulation;
 window.addEventListener('signal-lab-locale-change',()=>{if(page==='learn'&&lesson==='channel')queueSimulation();});
 function updateExperiment(){
-  const mode=$('#experiment-mode').value;$('#experiment-carrier-field').hidden=mode==='bfsk';
+  const mode=$('#experiment-mode').value;
+  $('#diagram').textContent=({
+    ook:'0 → ∅   1 → 1.8 kHz', '4fsk':'00 · 01 · 10 · 11 → 0.9 · 1.5 · 2.1 · 2.7 kHz',
+    '8fsk':'000 … 111 → 0.9 … 3 kHz',manchester:'0 → ↓   1 → ↑',css:'0 → ↗   1 → ↘',qam:'I × Q = 4 × 4'
+  })[mode]||'';$('#experiment-carrier-field').hidden=!phased(mode);
   try{const result=lessonSignal($('#experiment-bits').value,mode,+$('#experiment-carrier').value),count=Math.min(result.samples.length,Math.round(result.sr*.02));
     drawExperiment($('#experiment-wave'),result.samples.subarray(0,count),true);drawExperiment($('#experiment-spectrum'),relativeSpectrum(result.samples,result.sr).map(x=>2*x-1));
     setLocalizedText($('#experiment-status'),'{mode} · 300 bit/s · first 20 ms shown',{mode:mode.toUpperCase()});
@@ -538,7 +560,7 @@ function setBusy(value){busy=value;$('#prepare-receiver').disabled=value||listen
 $('#prepare-receiver').onclick=()=>{
   if(listening||busy)return;
   const method=$('#modulation').value;
-  $('#rx-signal').value=method==='bfsk'?method:method+':'+$('#carrier').value;
+  $('#rx-signal').value=rxValue(method,$('#carrier').value);
   $('#rx-rate-auto').checked=true;
   $('#rx-speed-preset').value=$('#speed-preset').value;
   $('#shared-settings-note').hidden=true;
@@ -552,6 +574,12 @@ function updateReceiverMonitor(){
   $('#scope-protocol').textContent=modulation.toUpperCase();
   setLocalizedText($('#scope-frequency'),modulation==='bfsk'?'1.2 / 2.4 kHz':carrier===20500?'20.5 kHz':'1.8 kHz');
   $('#monitor-summary').textContent=modulation.toUpperCase()+' · '+$('#scope-frequency').textContent;
+  if(modulation==='auto'||modulation==='4fsk'){
+    const name=modulation==='auto'?translate('Automatic'):'4-FSK';
+    $('#scope-protocol').textContent=name;
+    $('#scope-frequency').textContent=modulation==='auto'?'—':'0.9 – 2.7 kHz';
+    $('#monitor-summary').textContent=name;
+  }
   $('#scope-rate').textContent=$('#rx-rate-auto').checked?'Automatic':$('#rx-speed-value').textContent;
   $('#scope-state').textContent='Waiting for a signal';
   $('#freeze').disabled=true;
@@ -559,17 +587,20 @@ function updateReceiverMonitor(){
   drawScope();
 }
 function receiverPlan(){const [modulation,carrier]=$('#rx-signal').value.split(':');return {modulation,carrier:+carrier||1800};}
-function updateReceiveSignalHelp(){const speed=$('#rx-rate-auto').checked?'Speed is detected automatically.':'Manual speed is on; match the sender’s speed.',carrier=receiverPlan().carrier===20500?'High frequency needs at least 44.1 kHz audio and compatible devices.':'SAME and Morse still work.';setLocalizedText($('#rx-signal-help'),'Match the sender’s signal and frequency. {speed} {carrier}',{speed:{source:speed},carrier:{source:carrier}});}
+function updateReceiveSignalHelp(){if(receiverPlan().modulation==='auto'){$('#rx-signal-help').textContent='BFSK · DBPSK · DQPSK · OOK · 4-FSK · SAME · Morse';return;}const speed=$('#rx-rate-auto').checked?'Speed is detected automatically.':'Manual speed is on; match the sender’s speed.',carrier=receiverPlan().carrier===20500?'High frequency needs at least 44.1 kHz audio and compatible devices.':'SAME and Morse still work.';setLocalizedText($('#rx-signal-help'),'Match the sender’s signal and frequency. {speed} {carrier}',{speed:{source:speed},carrier:{source:carrier}});}
 $('#rx-signal').onchange=()=>{updateReceiveSignalHelp();updateReceiverMonitor();$('#shared-settings-note').hidden=true;};updateReceiveSignalHelp();
 function requireCarrierRate(carrier,sr){if(+carrier===20500&&sr<44100)throw Error('The 20.5 kHz carrier needs an audio sample rate of at least 44.1 kHz. Try a different audio device or the 1.8 kHz carrier.');}
 function makeWorker(sr,inputKind='recording',modulation=receiverPlan().modulation,carrier=receiverPlan().carrier,rate=$('#rx-rate-auto').checked?'auto':speedProfiles[+$('#rx-speed-preset').value]){
   if(modulation!=='bfsk')requireCarrierRate(carrier,sr);
-  worker?.terminate();worker=new Worker(new URL('./receive-worker.mjs?v=0.4.1',import.meta.url),{type:'module'});const current=++job;lastTransfer=null;activeReceptionKey=null;lastSyncAt=0;$('#decode-stage').textContent='Waiting for a signal';
+  worker?.terminate();worker=new Worker(new URL('./receive-worker.mjs?v=1.4.0',import.meta.url),{type:'module'});const current=++job;lastTransfer=null;activeReceptionKey=null;lastSyncAt=0;$('#decode-stage').textContent='Waiting for a signal';
   $('#copy-progress').hidden=true;$('#result').hidden=true;$('#result-source').hidden=true;$('#empty-result').hidden=false;$('#earlier-receptions').hidden=true;$('#earlier-receptions-list').replaceChildren();
   worker.onmessage=({data})=>{
     if(data.job!==current)return;
     if(data.type==='audio-ack'){streamAck?.();streamAck=null;}
-    else if(data.type==='transfer')receiveCustom(data.transfer,current);
+    else if(data.type==='transfer'){
+      if(inputKind==='microphone')tools.receive(data.transfer);
+      receiveCustom(data.transfer,current);
+    }
     else if(data.type==='same-transfer')receiveSame(data.transfer,current);
     else if(data.type==='legacy')receiveLegacy(data.frame,current);
     else if(data.type==='morse-transfer')receiveTracked(data.transfer,current);
@@ -601,7 +632,7 @@ async function decodeSignal(samples,sr,label){
   previewSamples=samples;previewRate=sr;drawScope();
 }
 async function decodeCustom(plan){
-  if(listening)throw Error('Stop the microphone before testing a signal.');setBusy(true);const generator=createCustomStream(plan.data,plan.meta,plan.profile,plan.total,plan.id),current=makeWorker(generator.sr,'recording',plan.profile.modulation||'bfsk',plan.profile.carrier,speedProfiles.find(key=>PROFILES[key].baud===plan.profile.baud));$('#rx-speed-preset').value=String(speedProfiles.findIndex(key=>PROFILES[key].baud===plan.profile.baud));updateSpeedControls();$('#rx-signal').value=plan.profile.modulation?`${plan.profile.modulation}:${plan.profile.carrier}`:'bfsk';$('#shared-settings-note').hidden=true;updateReceiveSignalHelp();$('#result-source').textContent='Test result · generated on this device';$('#result-source').hidden=false;showPage('decoder');
+  if(listening)throw Error('Stop the microphone before testing a signal.');setBusy(true);const generator=createCustomStream(plan.data,plan.meta,plan.profile,plan.total,plan.id),current=makeWorker(generator.sr,'recording',plan.profile.modulation||'bfsk',plan.profile.carrier,speedProfiles.find(key=>PROFILES[key].baud===plan.profile.baud));$('#rx-speed-preset').value=String(speedProfiles.findIndex(key=>PROFILES[key].baud===plan.profile.baud));updateSpeedControls();$('#rx-signal').value=rxValue(plan.profile.modulation||'bfsk',plan.profile.carrier);$('#shared-settings-note').hidden=true;updateReceiveSignalHelp();$('#result-source').textContent='Test result · generated on this device';$('#result-source').hidden=false;showPage('decoder');
   $('#cancel-test').textContent='Cancel test';$('#cancel-test').hidden=false;let sent=0;while(!generator.done&&current===job){const chunk=generator.read(generator.sr*2);sent+=chunk.length;status(`Testing generated audio · ${formatNumber(Math.round(sent/generator.length*100))}%`,'active');await new Promise((resolve,reject)=>{streamAck=failed=>failed?reject(Error('Decoder stopped.')):resolve();worker.postMessage({type:'audio',job:current,samples:chunk,done:generator.done,ack:true},[chunk.buffer]);});}
 }
 $('#cancel-test').onclick=()=>{job++;worker?.terminate();worker=null;streamAck?.();streamAck=null;$('#cancel-test').hidden=true;setBusy(false);status('Test cancelled.');};
@@ -708,7 +739,7 @@ $('#listen').onclick=async()=>{
     if(token!==listenToken){input.getTracks().forEach(t=>t.stop());return;}stream=input;
     await resumeAudioContext(c);
     const current=makeWorker(c.sampleRate,'microphone');inputHistory=new PcmHistory(c.sampleRate,30);inputMetrics=null;captureReady=false;capturedSamples=0;lastSampleAt=0;lastMeterAt=0;$('#save-capture').disabled=true;
-    capture=await attachCapture(c,input,samples=>{if(listening&&current===job){paintInputMetrics(samples,c.sampleRate);worker?.postMessage({type:'audio',job:current,samples},[samples.buffer]);}});
+    capture=await attachCapture(c,input,samples=>{if(listening&&current===job){if(chatSending)samples.fill(0);paintInputMetrics(samples,c.sampleRate);worker?.postMessage({type:'audio',job:current,samples},[samples.buffer]);}});
     await resumeAudioContext(c);
     if(token!==listenToken){capture.close();input.getTracks().forEach(t=>t.stop());return;}
     analyser=capture.analyser;listening=true;$('#rx-signal').disabled=true;setBusy(false);wakeLock.start();captureStarted=performance.now();$('#input-monitor').hidden=false;$('#input-state').textContent='Waiting for microphone samples';healthTimer=setInterval(checkCaptureHealth,500);$('#listen-label').textContent='Stop microphone';$('#listen').classList.add('listening');$('#rx-badge').textContent='Starting';setPlayUI();
@@ -767,14 +798,14 @@ function resultCard(t,at){
   if(t.protocol==='morse'){
     card.append(el('pre','result-text',frame.text||'…'),el('div','morse-received-code',frame.code||''));
     const actions=el('div','result-actions'),copy=uiEl('button','text-button','Copy text'),save=uiEl('button','text-button','Save text ↓');copy.onclick=()=>copyText(frame.text);save.onclick=()=>download(frame.text,'received-morse.txt','text/plain');actions.append(copy,save);
-    const meta=el('div','result-meta');setLocalizedText(meta,'{wpm} WPM / {frequency} Hz / timing decoded · no checksum',{wpm:formatNumber(frame.wpm),frequency:formatNumber(frame.frequency)});card.append(actions,meta);return card;
+    const meta=el('div','result-meta');setLocalizedText(meta,'{wpm} WPM / {frequency} Hz / timing decoded · no checksum',{wpm:formatNumber(frame.wpm),frequency:formatNumber(frame.frequency)});card.append(actions,meta);if(frame.version>=3)card.append(el('p','field-help',translate('Corrected bytes')+' · '+formatNumber(frame.corrected)));return card;
   }
   if(!frame){card.append(uiEl('p','field-help',t.state==='incomplete'?'A valid transfer header arrived, but no full payload passed its checksum.':'Transfer header received. Waiting for a checksum-valid payload.'),uiEl('div','result-meta',`${t.profile} / ${t.total} copies expected / ${formatNumber(t.payloadLength)} payload bytes / ID ${t.id}`));return card;}
   if(frame.protocol==='custom'){
     const isFile=!['text','json'].includes(frame.meta.kind),text=textDecoder.decode(frame.payload);
     if(isFile)card.append(el('p','result-text',String(frame.meta.name||'received.bin')),el('p','field-help',`${bytesLabel(frame.payload.length)} / ${String(frame.meta.mime||'binary data')}`));else card.append(el('pre','result-text',text));
     const actions=el('div','result-actions'),save=uiEl('button','text-button',isFile?'Save original file ↓':'Save payload ↓');save.onclick=()=>download(frame.payload,isFile?String(frame.meta.name||'received.bin').replace(/[\/\\\x00-\x1f]/g,'_'):frame.meta.kind==='json'?'received.json':'received.txt');actions.append(save);
-    if(!isFile){const copy=uiEl('button','text-button','Copy text');copy.onclick=()=>copyText(text);actions.append(copy);}const meta=el('div','result-meta'),carrier=frame.carrier?` · ${formatNumber(frame.carrier/1000,{minimumFractionDigits:1,maximumFractionDigits:1})} kHz`:'';setLocalizedParts(meta,[{source:'{modulation}{carrier} · {profile}',values:{modulation:(frame.modulation||'bfsk').toUpperCase(),carrier,profile:{source:frame.profile}}},{source:' / '},{source:bytesLabel(frame.payload.length)},{source:' / CRC-32 passed'},...(t.total>1?[{source:' / {count} matching copies',values:{count:formatNumber(t.received.length)}}]:[])]);card.append(actions,meta);
+    if(!isFile){const copy=uiEl('button','text-button','Copy text');copy.onclick=()=>copyText(text);actions.append(copy);}const meta=el('div','result-meta'),carrier=frame.carrier?` · ${formatNumber(frame.carrier/1000,{minimumFractionDigits:1,maximumFractionDigits:1})} kHz`:'';setLocalizedParts(meta,[{source:'{modulation}{carrier} · {profile}',values:{modulation:(frame.modulation||'bfsk').toUpperCase(),carrier,profile:{source:frame.profile}}},{source:' / '},{source:bytesLabel(frame.payload.length)},{source:' / CRC-32 passed'},...(t.total>1?[{source:' / {count} matching copies',values:{count:formatNumber(t.received.length)}}]:[])]);card.append(actions,meta);if(frame.version>=3)card.append(el('p','field-help',translate('Corrected bytes')+' · '+formatNumber(frame.corrected)));
     if(t.state==='incomplete'||t.state==='conflict')card.append(uiEl('p','field-help',t.state==='conflict'?'Content differs across copies. Download contains the first valid copy.':'These bytes passed their checksum, but the declared set of copies is incomplete.'));
   }else{
     const fields=el('div','decoded-fields'),events=EAS_EVENTS;
@@ -825,7 +856,7 @@ function drawScope(){
   if(!live&&samples)while(offset<samples.length-count&&Math.abs(samples[offset])<.02)offset++;
   const rx=listening||idleReceiver?receiverPlan():{modulation:$('#modulation').value,carrier:+$('#carrier').value};
   const targets=!idleReceiver&&!listening&&mode==='same'?[PROFILES.same.zero,PROFILES.same.one]:
-    !idleReceiver&&!listening&&mode==='morse'?[700]:rx.modulation==='bfsk'?[1200,2400]:[rx.carrier];
+    !idleReceiver&&!listening&&mode==='morse'?[700]:rx.modulation==='auto'?[]:rx.modulation==='4fsk'?[900,1500,2100,2700]:rx.modulation==='bfsk'?[1200,2400]:[rx.carrier];
   if(plotMonitor(g,w,h,samples,sampleRate,targets,listening?'mic':playing?'output':idleReceiver?'idle':'preview',offset))return;
   const displayGain=listening?Math.min(1000,Math.max(1,.18/Math.max(inputMetrics?.rms||0,1e-5))):1;
   $('#scope-window-end').textContent=count?`${formatNumber(Math.round(count/sampleRate*1000))} ms`:'—';
@@ -837,6 +868,56 @@ function drawScope(){
   g.stroke();
 }
 function animate(time){if(time-lastPaint>70&&(playing||listening)){drawScope();paintPlayback();lastPaint=time;}requestAnimationFrame(animate);}requestAnimationFrame(animate);new ResizeObserver(drawScope).observe(canvas);
-window.addEventListener('pagehide',()=>{stopPlayback();cleanupMicrophone();worker?.terminate();ctx?.close();});
+window.addEventListener('pagehide',()=>{tools?.leave();stopPlayback();cleanupMicrophone();worker?.terminate();ctx?.close();});
+let chatSending=false;
+tools=workbench({
+  translate,toast,copy:copyText,share:refreshSettingsLink,format:formatNumber,audio:audioContext,
+  active:()=>page==='tools',navigate:name=>showPage('tools',name),rows:()=>locationRows,
+  playing:()=>playing,listening:()=>listening,stop:stopPlayback,
+  compatible:()=>!listening||(['bfsk','auto'].includes(receiverPlan().modulation)&&($('#rx-rate-auto').checked||+$('#rx-speed-preset').value===1)),
+  mic:()=>{
+    if(!listening&&page==='tools'&&!$('#chat').hidden){
+      $('#rx-signal').value='bfsk';$('#rx-rate-auto').checked=true;
+      updateReceiveSignalHelp();updateSpeedControls();$('#shared-settings-note').hidden=true;
+    }
+    $('#listen').click();
+  },
+  draft:()=>kind==='file'?null:{kind,text:$('#message').value},
+  restore:stored=>{if(['text','json'].includes(stored.kind)&&typeof stored.text==='string'){setKind(stored.kind);$('#message').value=stored.text;}},
+  settings:()=>Object.fromEntries(['modulation','carrier','profile','repeat','fec'].map(id=>[id,$('#'+id).value])),
+  apply:values=>{
+    for(const id of ['modulation','carrier','profile','repeat','fec']){
+      const node=$('#'+id);
+      if([...node.options].some(o=>o.value===values[id]))node.value=values[id];
+    }
+    document.querySelector('[data-repeat="'+$('#repeat').value+'"]')?.click();
+    updatePreview();
+  },
+  chatPlan:(text,ack)=>({...customPlan(true),profile:PROFILES.balanced,data:utf.encode(text),meta:{kind:'text',chat:1,...(ack?{ack}:{})}}),
+  duration:p=>timeLabel(customDuration(p.data,p.meta,p.profile,1)),
+  send:async plan=>{
+    if(chatSending||playing||busy)return false;
+    chatSending=true;
+    try{return await startPlayback(false,plan);}finally{chatSending=false;}
+  },
+  input:n=>{
+    const node=listening?analyser:outputAnalyser;
+    if(!node)return null;
+    if(node.fftSize<n)node.fftSize=n;
+    const samples=new Float32Array(n);node.getFloatTimeDomainData(samples);
+    return {samples,sr:listening?micCtx.sampleRate:ctx.sampleRate,live:true,name:translate(listening?'Microphone · live':'Output · live')};
+  },
+  preview:()=>{
+    const samples=previewSamples||new Float32Array(1024);
+    return {samples:samples.subarray(Math.max(0,samples.findIndex(x=>Math.abs(x)>.015))),sr:previewRate};
+  },
+  report:()=>[navigator.userAgent,...['diag-secure','diag-api','diag-engine','diag-rate','diag-context','diag-processing'].map(id=>{
+    const node=$('#'+id);return node.previousElementSibling.textContent+' · '+node.textContent;
+  }),...receptions.filter(r=>r.transfer.frame?.modulation).slice(0,5).map(({transfer:t})=>[
+    t.frame.modulation.toUpperCase(),t.frame.carrier?t.frame.carrier+' Hz':'',translate(t.frame.profile),t.received.length+'/'+t.total
+  ].filter(Boolean).join(' · '))].join('\n')
+});
+$('#other-header').oninput=renderStudy;
+
 const refreshLessons=setupLessons(openLesson,getLocale);
-updatePreview();updateLocations();const shared=readReceiverLink(location.href);if(shared){$('#rx-signal').value=shared.modulation==='bfsk'?'bfsk':`${shared.modulation}:${shared.carrier}`;$('#rx-rate-auto').checked=true;$('#rx-speed-preset').value=String(speedProfiles.indexOf(shared.rate));updateSpeedControls();updateReceiveSignalHelp();setLocalizedText($('#shared-settings-note'),'Shared settings applied. Sender speed: {profile} · {baud} bit/s. The receiver detects speed automatically; start the microphone when ready.',{profile:{source:pSource(shared.rate)},baud:formatNumber(PROFILES[shared.rate].baud)});$('#shared-settings-note').hidden=false;}const [initial,topic]=location.hash.slice(1).split('/');if(initial==='learn')openLesson(topic);else showPage(initial);
+updatePreview();updateLocations();const shared=readReceiverLink(location.href);if(shared){$('#rx-signal').value=rxValue(shared.modulation,shared.carrier);$('#rx-rate-auto').checked=true;$('#rx-speed-preset').value=String(speedProfiles.indexOf(shared.rate));updateSpeedControls();updateReceiveSignalHelp();setLocalizedText($('#shared-settings-note'),'Shared settings applied. Sender speed: {profile} · {baud} bit/s. The receiver detects speed automatically; start the microphone when ready.',{profile:{source:pSource(shared.rate)},baud:formatNumber(PROFILES[shared.rate].baud)});$('#shared-settings-note').hidden=false;}const [initial,topic]=location.hash.slice(1).split('/');if(initial==='learn')openLesson(topic);else showPage(initial,topic);

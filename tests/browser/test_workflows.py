@@ -104,6 +104,99 @@ class WorkflowTests(unittest.TestCase):
         page.get_by_role('button', name='Run a demo').click()
         page.locator('#result').get_by_text('3 of 3 copies verified', exact=True).wait_for(timeout=15000)
 
+    def test_tools_trainer_keyboard_touch_and_draft(self):
+        page = self.page
+        page.fill('#message', 'private draft')
+        page.click('#personal summary')
+        page.check('#remember')
+        page.fill('#preset-name', 'Lab')
+        page.click('#store')
+        page.reload()
+        page.wait_for_function("document.querySelector('#message').value === 'private draft'")
+        page.click('#personal summary')
+        self.assertEqual(page.inner_text('#presets code'), 'Lab')
+        page.uncheck('#remember')
+        page.click('.nav[data-page=tools]')
+        page.click('.tool-tabs [data-tool=practice]')
+        page.keyboard.press('Space')
+        self.assertEqual(page.inner_text('#pattern'), '.')
+        page.click('#new-letter')
+        page.locator('#key').click(delay=270)
+        self.assertEqual(page.inner_text('#pattern'), '-')
+        page.wait_for_function("document.querySelector('#score').textContent.includes(' / 1')")
+        page.check('#blind')
+        self.assertEqual(page.locator('#answers button').count(),4)
+        page.locator('#answers button').first.click()
+        self.assertNotEqual(page.inner_text('#letter'),'?')
+        page.click('.tool-tabs [data-tool=analyzer]')
+        page.wait_for_function("document.querySelector('#peak').textContent.includes('Hz')")
+        page.click('#snapshot')
+        page.select_option('#plot','gram')
+        page.click('#plus')
+        self.assertIn('Δ', page.inner_text('#measure'))
+        self.assertEqual(page.inner_text('#play-label'), 'Transmit')
+
+    def test_map_comparison_and_new_modems(self):
+        page = self.page
+        page.click('#same-mode')
+        page.click('#atlas summary')
+        page.wait_for_selector('#counties path.chosen')
+        self.assertIn('006037', page.inner_text('#county-code'))
+        page.select_option('#county','006059')
+        page.click('#add-area')
+        page.wait_for_function("document.querySelector('#header-preview').textContent.includes('006059')")
+        page.click('#compare-head summary')
+        page.fill('#other-header',page.inner_text('#header-preview').replace('RWT','RMT'))
+        self.assertIn('≠',page.inner_text('#differences'))
+        self.assertIn('UTC',page.inner_text('#utc-window'))
+        page.click('#custom-mode')
+        page.click('.transmission-settings summary')
+        page.select_option('#fec','8')
+        for mode in ('ook','4fsk'):
+            page.select_option('#modulation',mode)
+            page.click('#loopback')
+            page.locator('#result').get_by_text('Corrected bytes',exact=False).wait_for(timeout=12000)
+            self.assertEqual(page.input_value('#rx-signal'),mode)
+            page.click('.nav[data-page=encoder]')
+
+    def test_chat_receives_and_requires_explicit_ack(self):
+        script = """import {writeFile} from 'node:fs/promises';
+import {packet,modulate,joinAudio,PROFILES,customPreambleBytes,wav} from './dist/codec.mjs';
+const p=PROFILES.balanced,sr=48000;
+const packetBytes=packet(new TextEncoder().encode('Incoming chat'),{kind:'text',chat:1},{id:'1111222233334444',preambleBytes:customPreambleBytes(p)});
+const audio=joinAudio([new Float32Array(sr),modulate(packetBytes,p,sr),new Float32Array(sr)],sr,1);
+await writeFile(process.argv[1],new Uint8Array(wav(audio,sr)));"""
+        with tempfile.TemporaryDirectory() as directory:
+            path = str(Path(directory) / 'chat.wav')
+            subprocess.run(['node','--input-type=module','-e',script,path],cwd=str(ROOT.parent),check=True)
+            browser = self.playwright.chromium.launch(args=['--use-fake-device-for-media-stream',
+                '--use-fake-ui-for-media-stream','--use-file-for-fake-audio-capture='+path+'%noloop'])
+            try:
+                page = browser.new_page(permissions=['microphone'])
+                page.goto(self.url+'#tools/chat')
+                page.click('#chat [data-mic]')
+                page.locator('#conversation').get_by_text('Incoming chat',exact=True).wait_for(timeout=16000)
+                self.assertEqual(page.locator('#conversation .outgoing').count(),0)
+                page.click('#conversation button')
+                self.assertEqual(page.inner_text('#conversation .outgoing pre'),'✓')
+                page.wait_for_function("document.querySelector('#conversation .outgoing small').textContent.includes('↑')",timeout=12000)
+                self.assertTrue(page.is_visible('#mic-stop'))
+                page.click('#mic-stop')
+            finally:
+                browser.close()
+
+    def test_chat_local_session(self):
+        page = self.page
+        page.goto(self.url+'#tools/chat')
+        page.fill('#compose','Test chat')
+        page.click('#send-chat')
+        page.wait_for_function("document.querySelector('#conversation small').textContent.includes('↑')",timeout=10000)
+        self.assertEqual(page.inner_text('#conversation pre'),'Test chat')
+        self.assertEqual(page.input_value('#compose'),'')
+        self.assertFalse(page.is_visible('#mic-stop'))
+        page.click('#chat-reset')
+        self.assertEqual(page.inner_text('#conversation'),'')
+
     def test_mobile_layout_all_locales(self):
         page = self.page
         page.emulate_media(reduced_motion='reduce')
@@ -149,6 +242,11 @@ class WorkflowTests(unittest.TestCase):
                     check(code, 'channel')
                     press('.nav[data-page=history]');
                     check(code, 'log');
+                    press('.nav[data-page=tools]');
+                    for(const link of document.querySelectorAll('.tool-tabs button')){
+                        link.click();
+                        check(code,link.dataset.tool);
+                    }
                 }
                 return issues;
             }""", codes)

@@ -1,5 +1,5 @@
 import {experiment} from './instruments.mjs';
 self.onmessage=({data})=>{
-  const {clean,wet,decoded,rejected}=experiment(data);
-  self.postMessage({clean:clean.slice(),wet:wet.slice(),decoded,rejected});
+  const {clean,wet,corrected,decoded,rejected}=experiment(data);
+  self.postMessage({clean:clean.slice(),wet:wet.slice(),corrected,decoded,rejected});
 };

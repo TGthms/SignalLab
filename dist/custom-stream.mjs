@@ -1,9 +1,9 @@
-import {packet, customPreambleBytes} from './codec.mjs?v=0.3.8';
+import {keyedSample,packet, customPreambleBytes} from './codec.mjs?v=1.4.0';
 
 // Generate the same signal as modulate/joinAudio without retaining PCM for the
 // whole transfer. State carries phase and bit boundaries across arbitrary chunks.
 export function createCustomStream(data, meta, profile, total, id, sr=48000) {
-  const parts=Array.from({length:total},(_,index)=>packet(data,meta,{total,index,id,preambleBytes:customPreambleBytes(profile,index)}));
+  const parts=Array.from({length:total},(_,index)=>packet(data,meta,{total,index,id,fec:profile.fec,preambleBytes:customPreambleBytes(profile,index)}));
   const spb=sr/profile.baud,padding=Math.round(sr*.18),gap=Math.round(sr*.65),ramp=Math.round(sr*.002),transition=Math.round(spb*(profile.smooth??.1));
   const partLengths=parts.map(bytes=>2*padding+Math.ceil(bytes.length*8*spb));
   const length=partLengths.reduce((a,b)=>a+b,0)+gap*(total-1);
@@ -13,7 +13,9 @@ export function createCustomStream(data, meta, profile, total, id, sr=48000) {
     if(inGap){if(++gapPos>=gap){inGap=false;gapPos=0;part++;position=0;phase=0;previous=profile.zero;bit=0;begin=0;phaseSymbol=-1;}return 0;}
     const bytes=parts[part],bits=bytes.length*8,toneIndex=position-padding,toneEnd=Math.round(bits*spb);let sample=0;
     if(toneIndex>=0&&toneIndex<toneEnd){
-      if(profile.modulation && profile.modulation!=='bfsk'){
+      if(profile.modulation==='ook'||profile.modulation==='4fsk'){
+        sample=keyedSample(toneIndex,spb,bytes,profile,sr);
+      }else if(profile.modulation && profile.modulation!=='bfsk'){
         const width=profile.modulation==='dqpsk'?2:1,sps=spb*width;
         let symbol=Math.floor(toneIndex/sps);
         while(toneIndex>=Math.round((symbol+1)*sps))symbol++;

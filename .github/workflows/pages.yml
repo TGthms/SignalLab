@@ -25,6 +25,7 @@ jobs:
         run: |
           npm run build:offline
           git diff --exit-code -- dist/offline-assets.js
+          node tests/release14.test.mjs
           node tests/instruments.test.mjs
           node tests/codec.test.mjs
           node tests/transfers.test.mjs

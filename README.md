@@ -1,4 +1,4 @@
-# Signal Lab 1.0
+# Signal Lab 1.4
 
 A compact browser app for sending data through sound and learning how audio modems work. Includes EAS / SAME studies and International Morse code.
 
@@ -17,7 +17,7 @@ For a one-device experiment, use **Run a demo** or the encoder's **Test in decod
 Choose the interface language in the top bar: English, Español, Français, Deutsch, Italiano, Português (Brasil), Português (Portugal), Nederlands, Dansk, Svenska, Norsk bokmål, Suomi, Polski, Čeština, Magyar, Română, Ελληνικά, Türkçe, Русский, Українська, العربية, עברית, हिन्दी, ไทย, Tiếng Việt, Bahasa Indonesia, 日本語, 한국어, 简体中文, or 繁體中文. The selection is saved in your browser and applies to the app, learning content, and privacy and safety pages. Messages, files, recordings, and received content stay on the device and are never submitted to an external translation service.
 
 - **Light, dark, and system themes** with a saved preference.
-- **Custom data modulation:** BFSK, DBPSK, or DQPSK. Match the method on the receiver; BFSK remains the default and is compatible with older versions. Phase modes are experimental and offer 1.8 kHz or a 20.5 kHz carrier. The high carrier needs a sample rate of at least 44.1 kHz; real speaker and microphone support varies and the signal is not guaranteed inaudible. A successful Safari transmission from a 2022 MacBook Air M2 to an iPhone 16 Pro Max has been user-reported; manufacturer specifications alone do not establish compatibility with other devices.
+- **Custom data modulation:** BFSK, DBPSK, DQPSK, OOK, or 4-FSK. Choose Automatic in Decoder or match the method manually; BFSK remains the default and is compatible with older versions. Phase modes are experimental and offer 1.8 kHz or a 20.5 kHz carrier. The high carrier needs a sample rate of at least 44.1 kHz; real speaker and microphone support varies and the signal is not guaranteed inaudible. A successful Safari transmission from a 2022 MacBook Air M2 to an iPhone 16 Pro Max has been user-reported; manufacturer specifications alone do not establish compatibility with other devices.
 - **Settings links:** share the selected signal settings without message contents; the receiver chooses when to start its microphone.
 - **Three modem profiles:** Resilient (100 bit/s), Balanced (300 bit/s), Fast (600 bit/s). The decoder detects these rates automatically by default; a manual rate is optional.
 - **Declared repetition:** 1×, 2×, or 3×. The checksummed opening header declares a transfer ID, total copies, and copy index before the payload arrives. Each full copy must pass CRC-32. The receiver compares metadata and original payload bytes, counting only distinct indices. Missing copies remain incomplete; differing copies produce a conflict.
@@ -28,6 +28,17 @@ Choose the interface language in the top bar: English, Español, Français, Deut
 - **Learn:** interactive bit tones, waveform and spectrum comparison, a UTF-8 byte inspector, annotated SAME headers, verification explanations, and reception tips.
 - **Input diagnostics:** high-frequency band-energy indication, real dBFS level, tone-energy detection, auto-scaled waveform, paused-capture recovery, and a local WAV export of the last 30 seconds. The capture history is bounded and is never uploaded.
 - **Receive log:** up to 50 in-memory results from the current tab. Earlier messages in a listening session are also shown below the latest decoder result.
+
+## Tools in 1.4
+
+- [Analyzer](https://tgthms.github.io/SignalLab/#tools/analyzer) shows generated samples, live input or imported recordings (16 MiB and 120 s maximum, first channel, decoded at 48 kHz). Drag A/B cursors, pinch or use +/−, and pan after zooming. Select 512, 2048 or 4096 FFT samples. Save a reference trace for a same-sample-rate comparison. Up to four sources remain in tab memory. Peaks use windowed FFT bins in dBFS, not calibrated sound pressure. The compatibility report includes browser details and recent decodes, including simulations. Its results cannot establish physical speaker performance.
+- [Chat](https://tgthms.github.io/SignalLab/#tools/chat) uses BFSK at 300 bit/s. Start the microphone on each device. Take turns transmitting short messages. Local decoding pauses during chat output and resumes if the microphone was already enabled. Tap **Confirm receipt** to send a reply. A check indicates receipt of a matching packet, not authentication. Nearby listeners can read the messages. Chat and receive log have separate clear controls.
+- [Morse practice](https://tgthms.github.io/SignalLab/#tools/practice) accepts a touch, mouse press or Space on the focused key. Shorter than two dot units counts as a dot. The gap slider sets the wait before grading. Choose Playback → Character for listening questions. Score persistence is optional.
+- An optional local draft remembers the last text or JSON editor. Presets store signal settings. Remove offline copy clears the app asset cache independently of these settings.
+
+Decoder → Automatic tries all five data methods, including both phase frequencies when capture is at least 44.1 kHz. SAME and Morse run alongside them. Match the Morse speed manually. BFSK remains the default to avoid extra processing on mobile. OOK and 4-FSK use fixed timing and are experimental on actual devices. Learn → Compare the signals also offers silent 8-FSK, Manchester, chirp and 16-QAM illustrations.
+
+In Advanced transmission settings, select Reed–Solomon protection to correct up to 4 or 16 byte errors per block. A valid header is still required. Try Damaged bytes in the simulator. The EAS county map uses simplified 2017 US Census boundaries from us-atlas 3 matched by FIPS to the local directory. Areas missing from either dataset are omitted. This is a historical learning aid, not an authoritative alert coverage map.
 
 ## Workbench tools
 

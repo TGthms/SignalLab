@@ -1,18 +1,22 @@
-import {Receiver, PROFILES, phaseProfile, customPreambleBytes, packet, modulate} from './codec.mjs?v=0.3.8';
+import {Receiver, PROFILES, phaseProfile, customPreambleBytes, packet, modulate} from './codec.mjs?v=1.4.0';
 
 // A repeatable channel lets a learner vary one setting at a time.
-export function experiment({text, rate, method, carrier, noise, gain, echo, cutoff}) {
+export function experiment({text, damage=0, fec=0, rate, method, carrier, noise, gain, echo, cutoff}) {
   const sr = 48000;
   const profile = phaseProfile(PROFILES[rate], method, carrier);
   const bytes = new TextEncoder().encode(text);
-  const clean = modulate(packet(bytes, {kind:'text'}, {
-    id:'0000000000000001', preambleBytes:customPreambleBytes(profile)
-  }), profile, sr);
-  let seed = 137, low = 0, filtered = 0, decoded = null, rejected = false;
+  const frame = packet(bytes, {kind:'text'}, {
+    fec,id:'0000000000000001', preambleBytes:customPreambleBytes(profile)
+  });
+  const clean = modulate(frame,profile,sr);
+  // Inject a reproducible burst after framing, before channel noise.
+  for(let i=0;i<damage;i++)frame[customPreambleBytes(profile)+25+i]^=0x55;
+  const channelInput=damage?modulate(frame,profile,sr):clean;
+  let seed = 137, low = 0, filtered = 0, corrected=0, decoded = null, rejected = false;
   const alpha = 1 - Math.exp(-2 * Math.PI * cutoff * 1000 / sr);
-  const wet = clean.map((sample, i) => {
+  const wet = channelInput.map((sample, i) => {
     // Two cascaded RC filters, a single 12 ms reflection and additive noise.
-    const value = sample + echo * (clean[i - 576] || 0);
+    const value = sample + echo * (channelInput[i - 576] || 0);
     low += alpha * (value - low);
     filtered += alpha * (low - filtered);
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -20,16 +24,16 @@ export function experiment({text, rate, method, carrier, noise, gain, echo, cuto
     return Math.min(1, Math.max(-1, signal * gain + noise * (seed / 2147483648 - 1)));
   });
   const receiver = new Receiver(sr, frame => {
-    if (frame.protocol === 'custom') decoded = new TextDecoder().decode(frame.payload);
+    if (frame.protocol === 'custom'&&decoded===null){decoded = new TextDecoder().decode(frame.payload);corrected=frame.corrected;}
   }, null, [profile], null, {onReject:()=>{rejected = true;}});
   for (let n = 0; n < wet.length; n += 2048) receiver.feed(wet.subarray(n, n + 2048));
-  const start = Math.round(.2 * sr);
-  return {clean:clean.subarray(start,start+960), wet:wet.subarray(start,start+960), decoded, rejected};
+  const start = damage ? Math.round(sr*(.18+(customPreambleBytes(profile)+25)*8/profile.baud)) : Math.round(.2 * sr);
+  return {corrected,clean:clean.subarray(start,start+960), wet:wet.subarray(start,start+960), decoded, rejected};
 }
 
 // Hann-windowed radix-2 FFT. Map -90..0 dBFS onto the plot height.
-export function spectrum(samples) {
-  const n = 1024, count = Math.min(samples.length,n);
+export function spectrum(samples,n=1024) {
+  const count = Math.min(samples.length,n);
   const re = new Float32Array(n), im = new Float32Array(n);
   for(let i=0,j=0;i<n;i++){
     if(i<count) re[j]=samples[i]*(.5-.5*Math.cos(2*Math.PI*i/count));

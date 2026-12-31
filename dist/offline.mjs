@@ -30,6 +30,7 @@ install.onclick = async () => {
 };
 
 function show(label, disabled, message='') {
+  document.querySelector('#unsave').hidden=label!=='Available offline';
   button.disabled = disabled;
   button.textContent = label;
   status.textContent = message;
@@ -85,6 +86,15 @@ if (workers && window.isSecureContext) {
     button.closest('.offline-tools').hidden = false;
     installOptions();
   }).catch(()=>{});
+  document.querySelector('#unsave').onclick=async()=>{
+    try{
+      const reg=await workers.getRegistration(scope);
+      if(reg?.scope!==scope||reg.active?.scriptURL!==script)return;
+      await reg.unregister();
+      for(const name of await caches.keys())if(name.startsWith('signal-lab:'+scope+':'))await caches.delete(name);
+      show('Save offline',false);
+    }catch{show('Available offline',true,'Unavailable');}
+  };
   button.onclick = async () => {
     show('Starting…', true);
     try { watch(await workers.register('./sw.js',{updateViaCache:'none'})); }

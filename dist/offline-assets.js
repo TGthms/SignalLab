@@ -1,11 +1,14 @@
-const release = "f7d58a247030e070";
+const release = "5e5f6e3d3e0fe395";
 const assets = [
+  "analyzer.mjs",
   "app.mjs",
+  "atlas.mjs",
   "capture.mjs",
   "channel-worker.mjs",
   "codec.mjs",
   "custom-stream.mjs",
   "custom-worklet.mjs",
+  "data/counties.json",
   "data/locations.json",
   "demo.mjs",
   "design.css",
@@ -40,6 +43,7 @@ const assets = [
   "event-locales/zh-Hans.mjs",
   "event-locales/zh-Hant.mjs",
   "event-localization.mjs",
+  "fec.mjs",
   "heroui.min.css",
   "i18n.mjs",
   "icon-192.png",
@@ -84,15 +88,18 @@ const assets = [
   "material-symbols.svg",
   "morse.mjs",
   "offline.mjs",
+  "practice.mjs",
   "privacy.html",
   "qr.js",
   "receive-worker.mjs",
   "reception.mjs",
+  "rs.js",
   "share-settings.mjs",
   "signal-plan.mjs",
   "style.css",
   "terms.html",
   "transfers.mjs",
   "ui-navigation.mjs",
-  "wav-reader.mjs"
+  "wav-reader.mjs",
+  "workbench.mjs"
 ];

@@ -512,3 +512,68 @@ body main select{font-size:16px}
 #same-fields .location-chip code{letter-spacing:.04em}
 #same-fields .code-parts{font-size:13px;line-height:1.6}
 #mobile-monitor summary,#mobile-monitor .scope-panel{box-sizing:border-box}
+
+.app-layout.workbench{display:block}
+.workbench .instrument-rail{display:none}
+.bench,.tool-grid>*,.tool-row>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.tool-row,.tool-grid,.tool-tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-block:14px}
+.tool-row>h1,.tool-row>output{margin-inline-end:auto}
+.tool-row button,.tool-row .import-audio,.bench button,.scope-expand,#presets button{height:auto;min-height:44px;max-width:100%;padding:10px 14px;white-space:normal;border-radius:10px}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr))}
+.tool-tabs{margin-top:0}
+.tool-tabs button{border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.tool-tabs [aria-pressed=true]{border-color:var(--accent);background:var(--accent-wash);color:var(--accent)}
+.bench h1{font:600 26px/1.25 var(--sans);letter-spacing:-.5px}
+.bench label,.tool-grid label,#personal label{display:grid;gap:6px;font:500 14px/1.5 var(--sans)}
+.bench .check-row,#personal .check-row,.bench .import-audio{display:flex}
+.bench :is(select,textarea,input:not([type=checkbox],[type=file])),#personal input[type=text],#preset-name,.transmission-settings select,#atlas select{
+  min-height:44px;min-width:0;width:100%;max-width:100%;border-radius:10px;accent-color:var(--accent)}
+#preset-name{flex:1 1 155px}
+.bench textarea,#preset-name{padding:12px;background:var(--surface2);border:1px solid var(--line);font-size:16px}
+#compare-trace{color:var(--accent)}
+#graph{width:100%;height:clamp(220px,38vh,460px);display:block;touch-action:none;border-radius:14px;background:#111c18}
+#analyzer:fullscreen,#analyzer.expanded{position:fixed;inset:0;overflow:auto;background:var(--surface);padding:18px;z-index:100;max-height:100dvh;border-radius:0}
+#analyzer:is(:fullscreen,.expanded) #graph{height:62dvh}
+#source-name,#peak,#measure,#pattern,.bench pre,#utc-window,#differences{font:14px/1.6 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+#analyzer #hardware{font:13px/1.6 var(--mono);margin:8px 0}
+#practice,#chat{max-width:720px;margin:auto}
+.letter,#pattern{text-align:center}
+.letter{font:600 64px/1.3 var(--mono)}
+#pattern{font-size:26px;min-height:52px}
+#key{width:100%;min-height:124px;font-size:24px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#key.down{background:var(--good);color:var(--surface);transform:scale(.98)}
+#directions,.bench p{color:var(--muted);margin:14px 0}
+#conversation{display:flex;flex-direction:column;max-height:48vh;overflow:auto;gap:10px}
+#conversation article{max-width:90%;padding:14px;background:var(--surface2);border-radius:14px;align-self:flex-start}
+#conversation .outgoing{background:var(--accent-wash);align-self:flex-end}
+#conversation small{display:block;margin-block:6px}
+#counties{width:100%;height:340px;background:var(--surface2);border-radius:14px}
+#counties path{fill:var(--surface3);stroke:var(--muted);stroke-width:.65;vector-effect:non-scaling-stroke;cursor:pointer}
+#counties path:is(.chosen,:hover){fill:var(--accent)}
+#atlas select{flex:1 1 180px}
+#utc-window,#differences{margin-top:10px;font-size:13px}
+#differences>div{padding-block:6px;border-bottom:1px solid var(--line)}
+#personal{border-bottom:1px solid var(--line)}
+.scope-expand{width:100%;border:1px solid #566c50;color:#ceebbf;margin-bottom:12px}
+#news dt{font:600 18px var(--mono);margin-block:18px 6px;color:var(--accent)}
+#news dd{display:inline-block;margin-inline-end:14px}
+@media(max-width:760px){
+ .mode-nav{display:flex;flex-wrap:wrap}
+ .mode-nav .nav{padding-inline:5px;flex:1 1 auto}
+ .tool-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .tool-tabs button{font-size:14px;height:100%;padding:8px}
+ .bench .tool-row>*{flex-grow:1}
+ .bench .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #analyzer select{padding-inline-end:24px}
+ #graph{height:260px}
+}
+@media(max-width:380px){.mode-nav .nav{font-size:12px;padding-inline:3px}}
+@media(orientation:landscape) and (max-height:520px){#analyzer #graph{height:68dvh}.bench .tool-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}#key.down{transform:none}}
+#answers button{flex:1;font-size:22px;min-height:60px}
+#tool-status{font:14px/1.5 var(--sans);color:var(--muted);margin-block:10px}
+#tool-status:empty{display:none}
+#analyzer #pan{margin:0}
+#personal .tool-row button,#presets code{overflow-wrap:anywhere;white-space:normal}
+#counties path:focus-visible{fill:var(--accent)}
+#atlas #atlas-state,#atlas #county{font-size:16px}

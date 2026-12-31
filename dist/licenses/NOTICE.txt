@@ -7,3 +7,7 @@ React, React DOM, and Scheduler, Copyright Meta Platforms, Inc. and affiliates, 
 
 The accompanying license texts apply. Additional bundled license annotations are
 included in ../ui-navigation.mjs.LEGAL.txt.
+
+Reed-Solomon library 1.0.0, ported by cho45 from ZXing (Apache 2.0).
+Adapted to ES modules in rs.js. See APACHE-2.0.txt.
+County shapes derived from us-atlas 3, Census Bureau 2017, see US-ATLAS.txt.
