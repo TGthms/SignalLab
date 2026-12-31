@@ -140,7 +140,7 @@
   "Balanced": "Vyvážený",
   "Balanced · 300 bit/s": "Vyvážený · 300 bit/s",
   "Before playing EAS tones": "Před přehráním tónů EAS",
-  "Beta 0.3.0": "Beta 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "Bitů na symbol",
   "Both received frames passed their checksum.": "Oba přijaté rámce prošly kontrolním součtem.",
   "Browser capabilities": "Možnosti prohlížeče",
@@ -961,5 +961,11 @@
   "Available offline": "Dostupné offline",
   "Update ready. Close all Signal Lab tabs and reopen.": "Aktualizace je připravena. Zavřete všechny karty Signal Lab a znovu otevřete aplikaci.",
   "Lower the sender’s volume.": "Snižte hlasitost vysílače.",
-  "No 20.5 kHz signal detected. Try Standard.": "Signál 20,5 kHz nebyl zjištěn. Zkuste standardní režim."
+  "No 20.5 kHz signal detected. Try Standard.": "Signál 20,5 kHz nebyl zjištěn. Zkuste standardní režim.",
+  "Search": "Hledat",
+  "No results": "Žádné výsledky",
+  "Install app": "Nainstalovat aplikaci",
+  "Browser menu → Add to Home Screen": "Nabídka prohlížeče → Přidat na plochu",
+  "Download failed. Try again.": "Stahování se nezdařilo. Zkuste to znovu.",
+  "Try the simulator": "Vyzkoušet simulátor"
 }

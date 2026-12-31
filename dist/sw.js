@@ -6,7 +6,22 @@ const cacheName = prefix + release;
 const urls = new Set(assets.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install', event => event.waitUntil((async()=>{
   const cache = await caches.open(cacheName);
-  await cache.addAll([...urls].map(url=>new Request(url,{cache:'reload'})));
+  const windows = await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  const paths = [...urls];
+  try {
+    // Keep downloads bounded. Only a complete release can activate.
+    for(let i=0;i<paths.length;i+=12){
+      const batch=paths.slice(i,i+12);
+      await cache.addAll(batch.map(url=>new Request(url,{cache:'reload'})));
+      for(const client of windows) {
+        if(client.url.startsWith(self.registration.scope))
+          client.postMessage({type:'offline-progress',done:i+batch.length,total:paths.length});
+      }
+    }
+  } catch(error) {
+    await caches.delete(cacheName);
+    throw error;
+  }
 })()));
 self.addEventListener('activate', event => event.waitUntil((async()=>{
   for(const name of await caches.keys()){

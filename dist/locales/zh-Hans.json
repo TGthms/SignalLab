@@ -140,7 +140,7 @@
   "Balanced": "均衡",
   "Balanced · 300 bit/s": "均衡 · 300 bit/s",
   "Before playing EAS tones": "播放 EAS 音调前",
-  "Beta 0.3.0": "Beta 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "每个符号的位数",
   "Both received frames passed their checksum.": "接收到的两个数据帧均通过了校验和检查。",
   "Browser capabilities": "浏览器功能",
@@ -961,5 +961,11 @@
   "Available offline": "可离线使用",
   "Update ready. Close all Signal Lab tabs and reopen.": "更新已就绪。请关闭所有 Signal Lab 标签页，然后重新打开应用。",
   "Lower the sender’s volume.": "请调低发送设备的音量。",
-  "No 20.5 kHz signal detected. Try Standard.": "未检测到 20.5 kHz 信号。请尝试标准模式。"
+  "No 20.5 kHz signal detected. Try Standard.": "未检测到 20.5 kHz 信号。请尝试标准模式。",
+  "Search": "搜索",
+  "No results": "无结果",
+  "Install app": "安装应用",
+  "Browser menu → Add to Home Screen": "浏览器菜单 → 添加到主屏幕",
+  "Download failed. Try again.": "下载失败，请重试。",
+  "Try the simulator": "试用模拟器"
 }

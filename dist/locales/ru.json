@@ -140,7 +140,7 @@
   "Balanced": "Сбалансированный",
   "Balanced · 300 bit/s": "Сбалансированный · 300 бит/с",
   "Before playing EAS tones": "Перед воспроизведением тонов EAS",
-  "Beta 0.3.0": "Beta 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "Битов на символ",
   "Both received frames passed their checksum.": "Оба принятых кадра прошли проверку контрольной суммы.",
   "Browser capabilities": "Возможности браузера",
@@ -961,5 +961,11 @@
   "Available offline": "Доступно офлайн",
   "Update ready. Close all Signal Lab tabs and reopen.": "Обновление готово. Закройте все вкладки Signal Lab и откройте приложение снова.",
   "Lower the sender’s volume.": "Уменьшите громкость передатчика.",
-  "No 20.5 kHz signal detected. Try Standard.": "Сигнал 20,5 кГц не обнаружен. Попробуйте стандартный режим."
+  "No 20.5 kHz signal detected. Try Standard.": "Сигнал 20,5 кГц не обнаружен. Попробуйте стандартный режим.",
+  "Search": "Поиск",
+  "No results": "Ничего не найдено",
+  "Install app": "Установить приложение",
+  "Browser menu → Add to Home Screen": "Меню браузера → На экран «Домой»",
+  "Download failed. Try again.": "Ошибка загрузки. Попробуйте ещё раз.",
+  "Try the simulator": "Попробовать симулятор"
 }

@@ -1,7 +1,8 @@
+import {setupLessons} from './learn.mjs';
 import {experiment,monitor} from './instruments.mjs';
 import qrCode from './qr.js';
 import './offline.mjs';
-import {formatDate,formatNumber,formatUnit,getLocale,setLocalizedAttribute,setLocalizedParts,setLocalizedText,translate} from './i18n.mjs?v=0.7.4';
+import {formatDate,formatNumber,formatUnit,getLocale,setLocalizedAttribute,setLocalizedParts,setLocalizedText,translate} from './i18n.mjs?v=1.0.0';
 import {EAS_EVENTS,EVENT_GROUPS,eventExplanation} from './eas-events.mjs?v=0.1.0';
 import {eventTranslations} from './event-localization.mjs?v=0.1.0';
 import {lessonSignal,relativeSpectrum} from './lesson-signal.mjs?v=0.4.0';
@@ -73,10 +74,15 @@ function showPage(next){
   const hash=page==='learn'?`#learn/${lesson}`:`#${page}`;if(location.hash!==hash){const method=location.hash?'pushState':'replaceState';window.history[method](null,'',hash);}
   if(previous!==page){window.scrollTo(0,0);const active=document.activeElement;if(active?.closest('.page')?.hidden){const heading=$(`#page-${page} h1`);heading.tabIndex=-1;heading.focus({preventScroll:true});}}
   updateInspector();updateLayout();
-  if(page==='learn'&&lesson==='modem')updateExperiment();
-  if(page==='encoder'&&!listening&&!playing)updatePreview();requestAnimationFrame(drawScope);
+  if(page==='learn'){
+    refreshLessons();
+    if(lesson==='modem')updateExperiment();
+    if(lesson==='channel')queueSimulation();
+  }
+  if(page==='decoder')updateReceiverMonitor();
+  if(page==='encoder'&&!listening&&!playing){setPlayUI();updatePreview();}requestAnimationFrame(drawScope);
 }
-function openLesson(next){lesson=['modem','verification','same','morse','reception'].includes(next)?next:'modem';$$('.lesson').forEach(n=>n.hidden=n.id!==`lesson-${lesson}`);$$('.lesson-tabs [data-lesson]').forEach(n=>{const selected=n.dataset.lesson===lesson;n.classList.toggle('selected',selected);n.setAttribute('aria-pressed',String(selected));});showPage('learn');}
+function openLesson(next){lesson=['modem','channel','verification','same','morse','reception'].includes(next)?next:'modem';$$('.lesson').forEach(n=>n.hidden=n.id!==`lesson-${lesson}`);$$('.lesson-tabs [data-lesson]').forEach(n=>{const selected=n.dataset.lesson===lesson;n.classList.toggle('selected',selected);n.setAttribute('aria-pressed',String(selected));});showPage('learn');}
 function bindPress(node,handler){if(node.dataset.slot==='button')node.addEventListener('signal-lab-press',handler);else node.onclick=handler;}
 $$('[data-page]').forEach(n=>bindPress(n,()=>showPage(n.dataset.page)));
 $('.brand').onclick=e=>{e.preventDefault();showPage('encoder');window.scrollTo(0,0);};
@@ -84,7 +90,24 @@ $$('[data-lesson]').forEach(n=>n.onclick=()=>openLesson(n.dataset.lesson));
 function openDeviceGuide(){openLesson('modem');const details=$('#device-research');details.open=true;details.scrollIntoView({block:'start'});}
 $('#open-device-research').onclick=openDeviceGuide;$('#open-device-guide').onclick=openDeviceGuide;
 window.addEventListener('hashchange',()=>{const [next,topic]=location.hash.slice(1).split('/');if(next==='learn')openLesson(topic||lesson);else showPage(next);});
-function updateLayout(){$('.app-layout').classList.toggle('reading',(page==='learn'||page==='history')&&!listening&&!playing);}
+const narrow=matchMedia('(max-width:760px)');
+function moveMonitor(){
+  const panel=$('.scope-panel'), drawer=$('#mobile-monitor');
+  if(narrow.matches)drawer.append(panel);
+  else $('.instrument-rail').prepend(panel);
+  updateLayout();
+}
+narrow.addEventListener('change',moveMonitor);
+moveMonitor();
+$('#mobile-monitor').ontoggle=()=>requestAnimationFrame(drawScope);
+function updateLayout(){
+  const timeline=$('#playback-timeline');
+  if(narrow.matches && page==='encoder'){
+    if(timeline.previousElementSibling!==$('#transmit-actions'))$('#transmit-actions').after(timeline);
+  }else if(timeline.parentElement!==$('.scope-panel'))$('.scope-plot').after(timeline);
+  $('#mobile-monitor').hidden=!narrow.matches||((page==='learn'||page==='history')&&!listening&&!playing);
+  $('#prepare-receiver').disabled=listening||busy;
+  $('.app-layout').classList.toggle('reading',(page==='learn'||page==='history')&&!listening&&!playing);}
 function updateInspector(){
   const sameMode=mode==='same'&&page==='encoder',morseMode=mode==='morse'&&page==='encoder';$('#rail-location').hidden=!sameMode;
   $('#inspector-title').textContent=page==='decoder'?'Read what arrived':morseMode?'Rhythm carries the letter':sameMode?'Read the location code':page==='learn'?'Try it, then inspect it':'Inside the signal';
@@ -275,7 +298,7 @@ function updateSpeedControls(){
   rx.disabled=$('#rx-rate-auto').checked||listening||busy;$('#rx-rate-auto').disabled=listening||busy;
 }
 $('#speed-preset').oninput=()=>{$('#profile').value=speedProfiles[+$('#speed-preset').value];updatePreview();};
-$('#rx-speed-preset').oninput=()=>{updateSpeedControls();$('#shared-settings-note').hidden=true;};$('#rx-rate-auto').onchange=()=>{updateSpeedControls();updateReceiveSignalHelp();$('#shared-settings-note').hidden=true;};
+$('#rx-speed-preset').oninput=()=>{updateSpeedControls();updateReceiverMonitor();$('#shared-settings-note').hidden=true;};$('#rx-rate-auto').onchange=()=>{updateSpeedControls();updateReceiverMonitor();updateReceiveSignalHelp();$('#shared-settings-note').hidden=true;};
 
 function updatePreview(){
   updateSpeedControls();refreshSettingsLink();$('#signal-limit').hidden=true;$('#signal-limit').textContent='';
@@ -305,7 +328,14 @@ function updatePreview(){
     $('#duration-estimate').textContent=timeLabel(seconds)+(mode==='same'&&$('#speak').checked&&!voice&&$('#announcement').value.trim()?' ≈':'');
     if(mode==='same'||mode==='morse')setLocalizedText($('#size-estimate'),'{count} chars',{count:formatNumber(signalSize)});else $('#size-estimate').textContent=bytesLabel(signalSize);$('#size-label').textContent=mode==='morse'?'Text':mode==='same'?'Header':'Message';
   }catch(error){$('#duration-estimate').textContent='—';$('#size-estimate').textContent=bytesLabel(size);if(!playing&&!listening)previewSamples=null;if(mode==='same')$('#header-preview').textContent=err(error);if(mode==='morse'){$('#morse-code').textContent=err(error);$('#morse-normalized').textContent='—';}}
-  if(mode==='same')renderStudy();
+  $('#custom-options').hidden=mode!=='custom';
+  $('#signal-choice-help').hidden=!high;
+  if(mode==='same'){
+    $('#event-meaning').textContent=eventDescription($('#event').value);
+    renderStudy();
+  }
+  if(page==='decoder')updateReceiverMonitor();
+  else if(!playing&&!listening)$('#monitor-summary').textContent=$('#scope-frequency').textContent;
   if(!playing&&!listening)drawScope();updateInspector();
 }
 $('#copy-settings').onclick=()=>copyText(refreshSettingsLink());
@@ -348,6 +378,8 @@ $('#probe').onclick=()=>{if(playing)stopPlayback();else if(mode==='custom')start
 $('#mic-stop').onclick=()=>{if(listening)stopListening();};
 function setPlayUI(){
   $('#mic-stop').hidden=!listening;
+  $('#freeze').disabled=false;
+  if(listening||playing)$('#monitor-summary').textContent=listening?'Microphone · live':'Output · live';
   $('#probe').textContent=playing?'Stop':'Send test';
   updateLayout();
   $('#play-label').textContent=playing?'Stop':mode==='same'?'Play tones':'Transmit';$('#play-icon').textContent=playing?'■':'▶';
@@ -456,6 +488,7 @@ function drawExperiment(canvas,values,envelope=false){
 }
 let simulationTimer,simulationWorker;
 function queueSimulation(){
+  $('#sim-carrier-label').hidden=$('#sim-method').value==='bfsk';
   clearTimeout(simulationTimer);
   simulationWorker?.terminate();
   $('#sim-result').textContent='Starting…';
@@ -472,7 +505,7 @@ function queueSimulation(){
       for(const plot of $$('#channel canvas'))plot.width=plot.width;
       return;
     }
-    const request={text,rate:$('#sim-rate').value,method:$('#experiment-mode').value,carrier:+$('#experiment-carrier').value,
+    const request={text,rate:$('#sim-rate').value,method:$('#sim-method').value,carrier:+$('#sim-carrier').value,
       noise:+$('#sim-noise').value/100,echo:+$('#sim-echo').value/100,gain:+$('#sim-gain').value/100,cutoff:+$('#sim-filter').value};
     function render(result){
       drawExperiment($('#clean'),result.clean,true);drawExperiment($('#wet'),result.wet,true);
@@ -489,9 +522,8 @@ function queueSimulation(){
   },120);
 }
 $('#channel').oninput=queueSimulation;
-window.addEventListener('signal-lab-locale-change',()=>{if(page==='learn'&&lesson==='modem')queueSimulation();});
+window.addEventListener('signal-lab-locale-change',()=>{if(page==='learn'&&lesson==='channel')queueSimulation();});
 function updateExperiment(){
-  queueSimulation();
   const mode=$('#experiment-mode').value;$('#experiment-carrier-field').hidden=mode==='bfsk';
   try{const result=lessonSignal($('#experiment-bits').value,mode,+$('#experiment-carrier').value),count=Math.min(result.samples.length,Math.round(result.sr*.02));
     drawExperiment($('#experiment-wave'),result.samples.subarray(0,count),true);drawExperiment($('#experiment-spectrum'),relativeSpectrum(result.samples,result.sr).map(x=>2*x-1));
@@ -502,10 +534,33 @@ for(const id of ['experiment-bits','experiment-mode','experiment-carrier'])$('#'
 $('#byte-character').oninput=()=>{const s=$('#byte-character').value,bytes=utf.encode(s);$('#byte-output').textContent=bytes.length?Array.from(bytes,b=>`${b.toString(16).padStart(2,'0').toUpperCase()} → ${b.toString(2).padStart(8,'0')}`).join(' / '):'Type a character to see its UTF-8 bytes.';};
 
 function status(message,state='ready'){if(message?.parts)setLocalizedParts($('#rx-status'),message.parts);else setLocalizedText($('#rx-status'),message);$('#rx-dot').classList.toggle('active',state==='active');$('#rx-dot').classList.toggle('error',state==='error');}
-function setBusy(value){busy=value;$('#rx-signal').disabled=value||listening;updateSpeedControls();for(const id of ['loopback','study-test','demo','decoder-demo','audio-file'])$('#'+id).disabled=value||listening;$('#listen').disabled=value;$('.import-audio').classList.toggle('disabled',value||listening);}
+function setBusy(value){busy=value;$('#prepare-receiver').disabled=value||listening;$('#rx-signal').disabled=value||listening;updateSpeedControls();for(const id of ['loopback','study-test','demo','decoder-demo','audio-file'])$('#'+id).disabled=value||listening;$('#listen').disabled=value;$('.import-audio').classList.toggle('disabled',value||listening);}
+$('#prepare-receiver').onclick=()=>{
+  if(listening||busy)return;
+  const method=$('#modulation').value;
+  $('#rx-signal').value=method==='bfsk'?method:method+':'+$('#carrier').value;
+  $('#rx-rate-auto').checked=true;
+  $('#rx-speed-preset').value=$('#speed-preset').value;
+  $('#shared-settings-note').hidden=true;
+  updateSpeedControls();
+  updateReceiveSignalHelp();
+  showPage('decoder');
+};
+function updateReceiverMonitor(){
+  if(playing||listening||page!=='decoder')return;
+  const {modulation,carrier}=receiverPlan();
+  $('#scope-protocol').textContent=modulation.toUpperCase();
+  setLocalizedText($('#scope-frequency'),modulation==='bfsk'?'1.2 / 2.4 kHz':carrier===20500?'20.5 kHz':'1.8 kHz');
+  $('#monitor-summary').textContent=modulation.toUpperCase()+' · '+$('#scope-frequency').textContent;
+  $('#scope-rate').textContent=$('#rx-rate-auto').checked?'Automatic':$('#rx-speed-value').textContent;
+  $('#scope-state').textContent='Waiting for a signal';
+  $('#freeze').disabled=true;
+  $('#scope-caption').textContent='—';
+  drawScope();
+}
 function receiverPlan(){const [modulation,carrier]=$('#rx-signal').value.split(':');return {modulation,carrier:+carrier||1800};}
 function updateReceiveSignalHelp(){const speed=$('#rx-rate-auto').checked?'Speed is detected automatically.':'Manual speed is on; match the sender’s speed.',carrier=receiverPlan().carrier===20500?'High frequency needs at least 44.1 kHz audio and compatible devices.':'SAME and Morse still work.';setLocalizedText($('#rx-signal-help'),'Match the sender’s signal and frequency. {speed} {carrier}',{speed:{source:speed},carrier:{source:carrier}});}
-$('#rx-signal').onchange=()=>{updateReceiveSignalHelp();$('#shared-settings-note').hidden=true;};updateReceiveSignalHelp();
+$('#rx-signal').onchange=()=>{updateReceiveSignalHelp();updateReceiverMonitor();$('#shared-settings-note').hidden=true;};updateReceiveSignalHelp();
 function requireCarrierRate(carrier,sr){if(+carrier===20500&&sr<44100)throw Error('The 20.5 kHz carrier needs an audio sample rate of at least 44.1 kHz. Try a different audio device or the 1.8 kHz carrier.');}
 function makeWorker(sr,inputKind='recording',modulation=receiverPlan().modulation,carrier=receiverPlan().carrier,rate=$('#rx-rate-auto').checked?'auto':speedProfiles[+$('#rx-speed-preset').value]){
   if(modulation!=='bfsk')requireCarrierRate(carrier,sr);
@@ -758,7 +813,8 @@ function drawScope(){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   const dpr=window.devicePixelRatio||1;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=w*dpr;canvas.height=h*dpr;}
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
-  let samples=previewSamples,sampleRate=previewRate,live=false;
+  const idleReceiver=!playing&&!listening&&page==='decoder';
+  let samples=idleReceiver?null:previewSamples,sampleRate=idleReceiver?48000:previewRate,live=false;
   if(listening&&analyser){if(!liveWave||liveWave.length!==analyser.fftSize)liveWave=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(liveWave);samples=liveWave;sampleRate=micCtx.sampleRate;live=true;}
   else if(playing){
     samples=null;
@@ -767,10 +823,10 @@ function drawScope(){
   const count=samples?Math.min(samples.length,Math.round(sampleRate*.025)):0;
   let offset=0;
   if(!live&&samples)while(offset<samples.length-count&&Math.abs(samples[offset])<.02)offset++;
-  const rx=listening?receiverPlan():{modulation:$('#modulation').value,carrier:+$('#carrier').value};
-  const targets=!listening&&mode==='same'?[PROFILES.same.zero,PROFILES.same.one]:
-    !listening&&mode==='morse'?[700]:rx.modulation==='bfsk'?[1200,2400]:[rx.carrier];
-  if(plotMonitor(g,w,h,samples,sampleRate,targets,listening?'mic':playing?'output':'preview',offset))return;
+  const rx=listening||idleReceiver?receiverPlan():{modulation:$('#modulation').value,carrier:+$('#carrier').value};
+  const targets=!idleReceiver&&!listening&&mode==='same'?[PROFILES.same.zero,PROFILES.same.one]:
+    !idleReceiver&&!listening&&mode==='morse'?[700]:rx.modulation==='bfsk'?[1200,2400]:[rx.carrier];
+  if(plotMonitor(g,w,h,samples,sampleRate,targets,listening?'mic':playing?'output':idleReceiver?'idle':'preview',offset))return;
   const displayGain=listening?Math.min(1000,Math.max(1,.18/Math.max(inputMetrics?.rms||0,1e-5))):1;
   $('#scope-window-end').textContent=count?`${formatNumber(Math.round(count/sampleRate*1000))} ms`:'—';
   g.strokeStyle='#c1f794';g.lineWidth=1;g.beginPath();
@@ -782,4 +838,5 @@ function drawScope(){
 }
 function animate(time){if(time-lastPaint>70&&(playing||listening)){drawScope();paintPlayback();lastPaint=time;}requestAnimationFrame(animate);}requestAnimationFrame(animate);new ResizeObserver(drawScope).observe(canvas);
 window.addEventListener('pagehide',()=>{stopPlayback();cleanupMicrophone();worker?.terminate();ctx?.close();});
+const refreshLessons=setupLessons(openLesson,getLocale);
 updatePreview();updateLocations();const shared=readReceiverLink(location.href);if(shared){$('#rx-signal').value=shared.modulation==='bfsk'?'bfsk':`${shared.modulation}:${shared.carrier}`;$('#rx-rate-auto').checked=true;$('#rx-speed-preset').value=String(speedProfiles.indexOf(shared.rate));updateSpeedControls();updateReceiveSignalHelp();setLocalizedText($('#shared-settings-note'),'Shared settings applied. Sender speed: {profile} · {baud} bit/s. The receiver detects speed automatically; start the microphone when ready.',{profile:{source:pSource(shared.rate)},baud:formatNumber(PROFILES[shared.rate].baud)});$('#shared-settings-note').hidden=false;}const [initial,topic]=location.hash.slice(1).split('/');if(initial==='learn')openLesson(topic);else showPage(initial);

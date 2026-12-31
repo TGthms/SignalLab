@@ -140,7 +140,7 @@
   "Balanced": "Seimbang",
   "Balanced · 300 bit/s": "Seimbang · 300 bit/s",
   "Before playing EAS tones": "Sebelum memutar nada EAS",
-  "Beta 0.3.0": "Beta 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "Bit per simbol",
   "Both received frames passed their checksum.": "Kedua frame yang diterima lolos checksum.",
   "Browser capabilities": "Kemampuan browser",
@@ -961,5 +961,11 @@
   "Available offline": "Tersedia luring",
   "Update ready. Close all Signal Lab tabs and reopen.": "Pembaruan siap. Tutup semua tab Signal Lab dan buka kembali aplikasi.",
   "Lower the sender’s volume.": "Turunkan volume pemancar.",
-  "No 20.5 kHz signal detected. Try Standard.": "Sinyal 20,5 kHz tidak terdeteksi. Coba mode standar."
+  "No 20.5 kHz signal detected. Try Standard.": "Sinyal 20,5 kHz tidak terdeteksi. Coba mode standar.",
+  "Search": "Cari",
+  "No results": "Tidak ada hasil",
+  "Install app": "Instal aplikasi",
+  "Browser menu → Add to Home Screen": "Menu peramban → Tambahkan ke layar utama",
+  "Download failed. Try again.": "Unduhan gagal. Coba lagi.",
+  "Try the simulator": "Coba simulator"
 }

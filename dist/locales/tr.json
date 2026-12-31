@@ -140,7 +140,7 @@
   "Balanced": "Dengeli",
   "Balanced · 300 bit/s": "Dengeli · 300 bit/s",
   "Before playing EAS tones": "EAS tonlarını çalmadan önce",
-  "Beta 0.3.0": "Beta 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "Sembol başına bit",
   "Both received frames passed their checksum.": "Alınan her iki çerçeve de sağlama toplamını geçti.",
   "Browser capabilities": "Tarayıcı özellikleri",
@@ -961,5 +961,11 @@
   "Available offline": "Çevrimdışı kullanılabilir",
   "Update ready. Close all Signal Lab tabs and reopen.": "Güncelleme hazır. Tüm Signal Lab sekmelerini kapatıp uygulamayı yeniden açın.",
   "Lower the sender’s volume.": "Vericinin sesini kısın.",
-  "No 20.5 kHz signal detected. Try Standard.": "20,5 kHz sinyal algılanmadı. Standart modu deneyin."
+  "No 20.5 kHz signal detected. Try Standard.": "20,5 kHz sinyal algılanmadı. Standart modu deneyin.",
+  "Search": "Ara",
+  "No results": "Sonuç yok",
+  "Install app": "Uygulamayı yükle",
+  "Browser menu → Add to Home Screen": "Tarayıcı menüsü → Ana ekrana ekle",
+  "Download failed. Try again.": "İndirme başarısız. Tekrar deneyin.",
+  "Try the simulator": "Simülatörü dene"
 }

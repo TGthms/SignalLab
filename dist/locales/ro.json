@@ -140,7 +140,7 @@
   "Balanced": "Echilibrat",
   "Balanced · 300 bit/s": "Echilibrat · 300 bit/s",
   "Before playing EAS tones": "Înainte de redarea tonurilor EAS",
-  "Beta 0.3.0": "Beta 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "Biți pe simbol",
   "Both received frames passed their checksum.": "Ambele cadre recepționate au trecut verificarea sumei de control.",
   "Browser capabilities": "Capacitățile browserului",
@@ -961,5 +961,11 @@
   "Available offline": "Disponibil offline",
   "Update ready. Close all Signal Lab tabs and reopen.": "Actualizare pregătită. Închide toate filele Signal Lab și redeschide aplicația.",
   "Lower the sender’s volume.": "Redu volumul emițătorului.",
-  "No 20.5 kHz signal detected. Try Standard.": "Nu s-a detectat semnal la 20,5 kHz. Încearcă modul standard."
+  "No 20.5 kHz signal detected. Try Standard.": "Nu s-a detectat semnal la 20,5 kHz. Încearcă modul standard.",
+  "Search": "Caută",
+  "No results": "Niciun rezultat",
+  "Install app": "Instalează aplicația",
+  "Browser menu → Add to Home Screen": "Meniul browserului → Adaugă pe ecranul de pornire",
+  "Download failed. Try again.": "Descărcarea a eșuat. Încearcă din nou.",
+  "Try the simulator": "Încearcă simulatorul"
 }

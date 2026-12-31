@@ -140,7 +140,7 @@
   "Balanced": "מאוזן",
   "Balanced · 300 bit/s": "מאוזן · 300 ביט/שנייה",
   "Before playing EAS tones": "לפני השמעת צלילי EAS",
-  "Beta 0.3.0": "Beta 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "ביטים לסמל",
   "Both received frames passed their checksum.": "שתי המסגרות שהתקבלו עברו את סכום הביקורת שלהן.",
   "Browser capabilities": "יכולות הדפדפן",
@@ -961,5 +961,11 @@
   "Available offline": "זמין ללא חיבור לרשת",
   "Update ready. Close all Signal Lab tabs and reopen.": "העדכון מוכן. סגרו את כל הלשוניות של Signal Lab ופתחו מחדש את היישום.",
   "Lower the sender’s volume.": "הנמיכו את עוצמת הקול במשדר.",
-  "No 20.5 kHz signal detected. Try Standard.": "לא זוהה אות בתדר 20.5 קילו־הרץ. נסו את המצב הרגיל."
+  "No 20.5 kHz signal detected. Try Standard.": "לא זוהה אות בתדר 20.5 קילו־הרץ. נסו את המצב הרגיל.",
+  "Search": "חיפוש",
+  "No results": "אין תוצאות",
+  "Install app": "התקנת היישום",
+  "Browser menu → Add to Home Screen": "תפריט הדפדפן ← הוספה למסך הבית",
+  "Download failed. Try again.": "ההורדה נכשלה. נסו שוב.",
+  "Try the simulator": "ניסיון בסימולטור"
 }

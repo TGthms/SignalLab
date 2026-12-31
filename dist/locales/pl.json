@@ -140,7 +140,7 @@
   "Balanced": "Zrównoważony",
   "Balanced · 300 bit/s": "Zrównoważony · 300 bit/s",
   "Before playing EAS tones": "Przed odtwarzaniem tonów EAS",
-  "Beta 0.3.0": "Beta 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "Bity na symbol",
   "Both received frames passed their checksum.": "Obie odebrane ramki przeszły kontrolę sumy kontrolnej.",
   "Browser capabilities": "Możliwości przeglądarki",
@@ -961,5 +961,11 @@
   "Available offline": "Dostępne offline",
   "Update ready. Close all Signal Lab tabs and reopen.": "Aktualizacja gotowa. Zamknij wszystkie karty Signal Lab i ponownie otwórz aplikację.",
   "Lower the sender’s volume.": "Zmniejsz głośność nadajnika.",
-  "No 20.5 kHz signal detected. Try Standard.": "Nie wykryto sygnału 20,5 kHz. Spróbuj trybu standardowego."
+  "No 20.5 kHz signal detected. Try Standard.": "Nie wykryto sygnału 20,5 kHz. Spróbuj trybu standardowego.",
+  "Search": "Szukaj",
+  "No results": "Brak wyników",
+  "Install app": "Zainstaluj aplikację",
+  "Browser menu → Add to Home Screen": "Menu przeglądarki → Dodaj do ekranu głównego",
+  "Download failed. Try again.": "Pobieranie nie powiodło się. Spróbuj ponownie.",
+  "Try the simulator": "Wypróbuj symulator"
 }

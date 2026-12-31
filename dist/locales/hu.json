@@ -140,7 +140,7 @@
   "Balanced": "Kiegyensúlyozott",
   "Balanced · 300 bit/s": "Kiegyensúlyozott · 300 bit/s",
   "Before playing EAS tones": "EAS-hangok lejátszása előtt",
-  "Beta 0.3.0": "Béta 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "Bit szimbólumonként",
   "Both received frames passed their checksum.": "Mindkét beérkezett keret ellenőrzőösszege megfelelő.",
   "Browser capabilities": "Böngészőképességek",
@@ -961,5 +961,11 @@
   "Available offline": "Offline elérhető",
   "Update ready. Close all Signal Lab tabs and reopen.": "A frissítés kész. Zárd be az összes Signal Lab lapot, majd nyisd meg újra az alkalmazást.",
   "Lower the sender’s volume.": "Halkítsd le az adót.",
-  "No 20.5 kHz signal detected. Try Standard.": "Nem észlelhető 20,5 kHz-es jel. Próbáld az alapértelmezett módot."
+  "No 20.5 kHz signal detected. Try Standard.": "Nem észlelhető 20,5 kHz-es jel. Próbáld az alapértelmezett módot.",
+  "Search": "Keresés",
+  "No results": "Nincs találat",
+  "Install app": "Alkalmazás telepítése",
+  "Browser menu → Add to Home Screen": "Böngészőmenü → Hozzáadás a kezdőképernyőhöz",
+  "Download failed. Try again.": "A letöltés sikertelen. Próbáld újra.",
+  "Try the simulator": "Szimulátor kipróbálása"
 }

@@ -1,4 +1,4 @@
-# Signal Lab
+# Signal Lab 1.0
 
 A compact browser app for sending data through sound and learning how audio modems work. Includes EAS / SAME studies and International Morse code.
 
@@ -31,15 +31,15 @@ Choose the interface language in the top bar: English, Español, Français, Deut
 
 ## Workbench tools
 
-Open **Share receiver settings** on the sender. Scan the QR with a second device, start its microphone, then select **Send test** on the sender. Check for a verified `SL` on the receiving device. The probe sends one copy using the current signal and speed. The QR contains a settings URL only. A localhost URL works only on its own device, so use the HTTPS site for two-device experiments.
+Open **Share receiver settings** below the encoder actions. **Set up the receiver** applies the current signal to the local decoder with automatic speed detection. The ordinary Decoder tab keeps independent settings. Scan the QR with a second device, start its microphone, then select **Send test** on the sender. Check for a verified `SL` on the receiving device. The probe sends one copy using the current signal and speed. The QR contains a settings URL only. A localhost URL works only on its own device, so use the HTTPS site for two-device experiments.
 
-Use the signal monitor selector to switch between the waveform, spectrum and spectrogram. Dashed lines indicate target frequencies. The spectrogram shows frequency horizontally and successive snapshots downward, with brighter bands indicating stronger components. Freeze holds the display while capture continues. Preview plots use generated samples. The live display uses analyser snapshots and is not a recording.
+On phones, expand Signal monitor above the workbench. Use the signal monitor selector to switch between the waveform, spectrum and spectrogram. Dashed lines indicate target frequencies. The spectrogram shows frequency horizontally and successive snapshots downward, with brighter bands indicating stronger components. Freeze holds the display while capture continues. Preview plots use generated samples. The live display uses analyser snapshots and is not a recording.
 
-Learn → Modem includes a silent channel simulator. It sends the short text with the selected modulation through a gain stage, optional 12 ms echo, two low-pass stages and repeatable noise. The receiver checks the resulting packet. The plots compare the same 20 ms of the opening tones. This model cannot predict device compatibility. EAS / SAME → Read a header shows the selected fields, stage durations and conventional partition positions. The grid is a schematic, not an official coverage map.
+Learn → Try the simulator opens a dedicated silent experiment at `#learn/channel`. Search Learn by topic, event name, description or code, or jump to a section in the current lesson. It sends the short text with the selected modulation through a gain stage, optional 12 ms echo, two low-pass stages and repeatable noise. The receiver checks the resulting packet. The plots compare the same 20 ms of the opening tones. This model cannot predict device compatibility. EAS / SAME → Read a header shows the selected fields, stage durations and conventional partition positions. The grid is a schematic, not an official coverage map.
 
 ## Offline use
 
-Choose **Save offline** in the footer on HTTPS or localhost and wait for **Available offline**. Use the browser’s install or Add to Home Screen command where supported. The cache includes the app, local references and every language pack. It excludes personal messages, recordings and external links. Browser speech voices may still require a connection. Close all tabs and standalone windows for this site to apply a downloaded update. Clear site data to remove the cache.
+Choose **Save offline** in the footer on HTTPS or localhost and wait for **Available offline**. Choose Install app when offered or use the browser’s Add to Home Screen command where supported. The cache includes the app, local references and every language pack. It excludes personal messages, recordings and external links. Browser speech voices may still require a connection. Close all tabs and standalone windows for this site to apply a downloaded update. Clear site data to remove the cache.
 
 After changing static assets run `npm run build:offline` and commit the regenerated asset list. The QR encoder in `dist/qr.js` is qrcode-generator 1.4.4 by Kazuhiko Arase, adapted for ES modules under the MIT license.
 
@@ -118,7 +118,7 @@ The NOAA location directory is a dated snapshot and includes legacy entries. Nam
 
 The preserved `.openai/hosting.json` records an earlier, unavailable Sites registration. Active hosting is GitHub Pages; that Sites identity is not used by the deployment workflow.
 
-## Receiver tuning (v0.2.4)
+## Receiver tuning
 
 Wait for **Microphone ready** before transmitting. Normal sensitivity balances the two custom tone levels automatically; Higher lowers the acquisition floor and permits two damaged sync bits after a recognizable preamble. All payloads still require the full checksum. Copy slots distinguish a missed header, header-only reception, a checksum failure, and a verified copy. The first custom copy provides about 1.8 seconds of training tones; later copies use 0.32–0.64 seconds. The initial lead remains useful for settling a phone input path.
 

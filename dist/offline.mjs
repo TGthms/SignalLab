@@ -1,41 +1,93 @@
 const button = document.querySelector('#offline');
-const supported = 'serviceWorker' in navigator && window.isSecureContext;
+const status = document.querySelector('#offline-status');
+const progress = document.querySelector('#download-progress');
+const install = document.querySelector('#install');
+const tip = document.querySelector('#install-tip');
+const standalone = matchMedia('(display-mode: standalone)');
+let promptEvent;
 
-function show(label, disabled = true) {
-  button.hidden = false;
-  button.disabled = disabled;
-  button.textContent = label;
+function installOptions() {
+  const installed = standalone.matches || navigator.standalone;
+  install.hidden = installed || !promptEvent;
+  tip.hidden = installed || !!promptEvent || !matchMedia('(pointer:coarse)').matches;
 }
 
-function watch(registration) {
-  const refresh = () => {
-    const installing = registration.installing;
-    if (registration.waiting && registration.active) {
-      show('Update ready. Close all Signal Lab tabs and reopen.');
-    } else if (registration.active) {
-      show('Available offline');
-    } else if (!installing && !registration.waiting) {
-      show('Save offline', false);
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  promptEvent = event;
+  installOptions();
+});
+window.addEventListener('appinstalled', () => {
+  promptEvent = null;
+  install.hidden = tip.hidden = true;
+});
+standalone.addEventListener('change', installOptions);
+install.onclick = async () => {
+  const event = promptEvent;
+  promptEvent = null;
+  install.hidden = true;
+  try { await event.prompt(); } finally { installOptions(); }
+};
+
+function show(label, disabled, message='') {
+  button.disabled = disabled;
+  button.textContent = label;
+  status.textContent = message;
+  progress.hidden = label !== 'Starting…';
+  if (progress.hidden) progress.removeAttribute('value');
+}
+
+function failed() {
+  show('Save offline', false, 'Download failed. Try again.');
+}
+
+const workers = navigator.serviceWorker;
+const watched = new WeakSet();
+function watch(reg) {
+  function refresh() {
+    if (reg.waiting && reg.active) {
+      show('Available offline', true, 'Update ready. Close all Signal Lab tabs and reopen.');
+    } else if (reg.installing || reg.waiting) {
+      show('Starting…', true);
+    } else if (reg.active) {
+      show('Available offline', true);
+    } else failed();
+  }
+  function track() {
+    const worker = reg.installing || reg.waiting;
+    if (worker && !watched.has(worker)) {
+      watched.add(worker);
+      worker.addEventListener('statechange', () => {
+        if (worker.state === 'redundant' && !reg.active) failed();
+        else refresh();
+      });
     }
-  };
-  const track = () => {
-    registration.installing?.addEventListener('statechange', refresh);
     refresh();
-  };
-  registration.addEventListener('updatefound', track);
-  navigator.serviceWorker.addEventListener('controllerchange',refresh);
+  }
+  if (!watched.has(reg)) {
+    watched.add(reg);
+    reg.addEventListener('updatefound',track);
+    workers.addEventListener('controllerchange',refresh);
+  }
   track();
 }
 
-if (supported) {
+if (workers && window.isSecureContext) {
   const scope = new URL('./',location.href).href;
-  navigator.serviceWorker.getRegistration(scope).then(reg => {
-    if (reg?.scope === scope && reg.active?.scriptURL === scope+'sw.js') watch(reg);
-    else show('Save offline',false);
+  const script = scope+'sw.js';
+  workers.addEventListener('message', ({source,data}) => {
+    if (source?.scriptURL !== script || data?.type !== 'offline-progress') return;
+    progress.max = data.total;
+    progress.value = data.done;
+  });
+  workers.getRegistration(scope).then(reg => {
+    if (reg?.scope === scope && (reg.active || reg.installing || reg.waiting)?.scriptURL === script) watch(reg);
+    button.closest('.offline-tools').hidden = false;
+    installOptions();
   }).catch(()=>{});
   button.onclick = async () => {
-    show('Starting…');
-    try { watch(await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})); }
-    catch { show('Save offline',false); }
+    show('Starting…', true);
+    try { watch(await workers.register('./sw.js',{updateViaCache:'none'})); }
+    catch { failed(); }
   };
 }

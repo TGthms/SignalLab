@@ -123,7 +123,7 @@
   "Balanced": "Ausgewogen",
   "Balanced · 300 bit/s": "Ausgewogen · 300 bit/s",
   "Before playing EAS tones": "Vor dem Abspielen von EAS-Tönen",
-  "Beta 0.3.0": "Beta 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "Bits pro Symbol",
   "Both received frames passed their checksum.": "Beide empfangenen Frames haben ihre Prüfsumme bestanden.",
   "Browser capabilities": "Browserfunktionen",
@@ -961,5 +961,11 @@
   "Available offline": "Offline verfügbar",
   "Update ready. Close all Signal Lab tabs and reopen.": "Update bereit. Schließe alle Signal Lab-Tabs und öffne die App erneut.",
   "Lower the sender’s volume.": "Verringere die Lautstärke am Sender.",
-  "No 20.5 kHz signal detected. Try Standard.": "Kein Signal bei 20,5 kHz erkannt. Probiere den Standardmodus."
+  "No 20.5 kHz signal detected. Try Standard.": "Kein Signal bei 20,5 kHz erkannt. Probiere den Standardmodus.",
+  "Search": "Suchen",
+  "No results": "Keine Ergebnisse",
+  "Install app": "App installieren",
+  "Browser menu → Add to Home Screen": "Browsermenü → Zum Startbildschirm hinzufügen",
+  "Download failed. Try again.": "Download fehlgeschlagen. Erneut versuchen.",
+  "Try the simulator": "Simulator ausprobieren"
 }

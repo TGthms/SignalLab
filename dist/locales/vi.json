@@ -140,7 +140,7 @@
   "Balanced": "Cân bằng",
   "Balanced · 300 bit/s": "Cân bằng · 300 bit/s",
   "Before playing EAS tones": "Trước khi phát âm báo EAS",
-  "Beta 0.3.0": "Beta 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "Số bit mỗi ký hiệu",
   "Both received frames passed their checksum.": "Cả hai khung nhận được đều vượt qua tổng kiểm tra.",
   "Browser capabilities": "Khả năng của trình duyệt",
@@ -961,5 +961,11 @@
   "Available offline": "Có thể dùng ngoại tuyến",
   "Update ready. Close all Signal Lab tabs and reopen.": "Bản cập nhật đã sẵn sàng. Đóng tất cả các thẻ Signal Lab rồi mở lại ứng dụng.",
   "Lower the sender’s volume.": "Giảm âm lượng máy phát.",
-  "No 20.5 kHz signal detected. Try Standard.": "Không phát hiện tín hiệu 20,5 kHz. Hãy thử chế độ tiêu chuẩn."
+  "No 20.5 kHz signal detected. Try Standard.": "Không phát hiện tín hiệu 20,5 kHz. Hãy thử chế độ tiêu chuẩn.",
+  "Search": "Tìm kiếm",
+  "No results": "Không có kết quả",
+  "Install app": "Cài ứng dụng",
+  "Browser menu → Add to Home Screen": "Menu trình duyệt → Thêm vào màn hình chính",
+  "Download failed. Try again.": "Tải xuống thất bại. Hãy thử lại.",
+  "Try the simulator": "Thử trình mô phỏng"
 }

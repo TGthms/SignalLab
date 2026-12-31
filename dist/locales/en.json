@@ -140,7 +140,7 @@
   "Balanced": "Balanced",
   "Balanced · 300 bit/s": "Balanced · 300 bit/s",
   "Before playing EAS tones": "Before playing EAS tones",
-  "Beta 0.3.0": "Beta 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "Bits per symbol",
   "Both received frames passed their checksum.": "Both received frames passed their checksum.",
   "Browser capabilities": "Browser capabilities",
@@ -961,5 +961,11 @@
   "Available offline": "Available offline",
   "Update ready. Close all Signal Lab tabs and reopen.": "Update ready. Close all Signal Lab tabs and reopen.",
   "Lower the sender’s volume.": "Lower the sender’s volume.",
-  "No 20.5 kHz signal detected. Try Standard.": "No 20.5 kHz signal detected. Try Standard."
+  "No 20.5 kHz signal detected. Try Standard.": "No 20.5 kHz signal detected. Try Standard.",
+  "Search": "Search",
+  "No results": "No results",
+  "Install app": "Install app",
+  "Browser menu → Add to Home Screen": "Browser menu → Add to Home Screen",
+  "Download failed. Try again.": "Download failed. Try again.",
+  "Try the simulator": "Try the simulator"
 }

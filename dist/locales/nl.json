@@ -131,7 +131,7 @@
   "Balanced": "Gebalanceerd",
   "Balanced · 300 bit/s": "Gebalanceerd · 300 bit/s",
   "Before playing EAS tones": "Voordat je EAS-tonen afspeelt",
-  "Beta 0.3.0": "Beta 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "Bits per symbool",
   "Both received frames passed their checksum.": "Beide ontvangen frames zijn door de controlesom gekomen.",
   "Browser capabilities": "Mogelijkheden van de browser",
@@ -961,5 +961,11 @@
   "Available offline": "Offline beschikbaar",
   "Update ready. Close all Signal Lab tabs and reopen.": "Update klaar. Sluit alle Signal Lab-tabbladen en open de app opnieuw.",
   "Lower the sender’s volume.": "Zet het volume van de zender lager.",
-  "No 20.5 kHz signal detected. Try Standard.": "Geen signaal van 20,5 kHz gevonden. Probeer de standaardmodus."
+  "No 20.5 kHz signal detected. Try Standard.": "Geen signaal van 20,5 kHz gevonden. Probeer de standaardmodus.",
+  "Search": "Zoeken",
+  "No results": "Geen resultaten",
+  "Install app": "App installeren",
+  "Browser menu → Add to Home Screen": "Browsermenu → Toevoegen aan startscherm",
+  "Download failed. Try again.": "Download mislukt. Probeer opnieuw.",
+  "Try the simulator": "Simulator uitproberen"
 }

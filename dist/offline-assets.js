@@ -1,4 +1,4 @@
-const release = "460c26dc8931fa69";
+const release = "f7d58a247030e070";
 const assets = [
   "app.mjs",
   "capture.mjs",
@@ -47,6 +47,7 @@ const assets = [
   "icon.svg",
   "index.html",
   "instruments.mjs",
+  "learn.mjs",
   "lesson-signal.mjs",
   "locales/ar.json",
   "locales/cs.json",

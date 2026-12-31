@@ -41,7 +41,7 @@ await new Promise(resolve=>setImmediate(resolve));assert.equal(currentSource.tar
 const points=[],g={setTransform(){},clearRect(){},beginPath(){},moveTo(x,y){points.push([x,y]);},lineTo(x,y){points.push([x,y]);},stroke(){}};
 const drawing=app.slice(app.indexOf('function drawScope('),app.indexOf('function animate('));
 $('#modulation').value='bfsk';
-const drawingContext=vm.createContext({$,mode:'custom',plotMonitor(_g,_w,_h,samples,sr,targets,source){
+const drawingContext=vm.createContext({$,page:'encoder',mode:'custom',plotMonitor(_g,_w,_h,samples,sr,targets,source){
   assert.equal(sr,48000);assert.equal(source,'output');assert.equal(samples[0],.25);
   assert.deepEqual(Array.from(targets),[1200,2400]);return false;
 },canvas:{clientWidth:100,clientHeight:40},g,window:{devicePixelRatio:1},previewSamples:new Float32Array(300).fill(.9),previewRate:12000,listening:false,playing:true,outputAnalyser:{getFloatTimeDomainData(a){a.fill(.25);}},outputWave:new Float32Array(2048),playbackMonitor:{context:{sampleRate:48000}},inputMetrics:null,formatNumber:(value,options)=>new Intl.NumberFormat('en',options).format(value)});

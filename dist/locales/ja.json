@@ -140,7 +140,7 @@
   "Balanced": "標準",
   "Balanced · 300 bit/s": "標準・300 bit/s",
   "Before playing EAS tones": "EASトーンを再生する前に",
-  "Beta 0.3.0": "ベータ 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "1シンボルあたりのビット数",
   "Both received frames passed their checksum.": "受信した両方のフレームがチェックサムに合格しました。",
   "Browser capabilities": "ブラウザーの機能",
@@ -961,5 +961,11 @@
   "Available offline": "オフラインで利用可能",
   "Update ready. Close all Signal Lab tabs and reopen.": "更新の準備ができました。Signal Lab のタブをすべて閉じてから、アプリを開き直してください。",
   "Lower the sender’s volume.": "送信端末の音量を下げてください。",
-  "No 20.5 kHz signal detected. Try Standard.": "20.5 kHz の信号が検出されません。標準モードをお試しください。"
+  "No 20.5 kHz signal detected. Try Standard.": "20.5 kHz の信号が検出されません。標準モードをお試しください。",
+  "Search": "検索",
+  "No results": "該当なし",
+  "Install app": "アプリをインストール",
+  "Browser menu → Add to Home Screen": "ブラウザのメニュー → ホーム画面に追加",
+  "Download failed. Try again.": "ダウンロードに失敗しました。もう一度お試しください。",
+  "Try the simulator": "シミュレーターを試す"
 }

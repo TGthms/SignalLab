@@ -140,7 +140,7 @@
   "Balanced": "平衡",
   "Balanced · 300 bit/s": "平衡 · 300 位元/秒",
   "Before playing EAS tones": "播放 EAS 音調前",
-  "Beta 0.3.0": "Beta 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "每個符號的位元數",
   "Both received frames passed their checksum.": "收到的兩個訊框均通過檢查碼。",
   "Browser capabilities": "瀏覽器功能",
@@ -961,5 +961,11 @@
   "Available offline": "可離線使用",
   "Update ready. Close all Signal Lab tabs and reopen.": "更新已就緒。請關閉所有 Signal Lab 分頁，然後重新開啟應用程式。",
   "Lower the sender’s volume.": "請調低傳送裝置的音量。",
-  "No 20.5 kHz signal detected. Try Standard.": "未偵測到 20.5 kHz 訊號。請嘗試標準模式。"
+  "No 20.5 kHz signal detected. Try Standard.": "未偵測到 20.5 kHz 訊號。請嘗試標準模式。",
+  "Search": "搜尋",
+  "No results": "沒有結果",
+  "Install app": "安裝應用程式",
+  "Browser menu → Add to Home Screen": "瀏覽器選單 → 加入主畫面",
+  "Download failed. Try again.": "下載失敗，請再試一次。",
+  "Try the simulator": "試用模擬器"
 }

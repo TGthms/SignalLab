@@ -140,7 +140,7 @@
   "Balanced": "สมดุล",
   "Balanced · 300 bit/s": "สมดุล · 300 bit/s",
   "Before playing EAS tones": "ก่อนเปิดเสียงสัญญาณ EAS",
-  "Beta 0.3.0": "เบตา 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "จำนวนบิตต่อสัญลักษณ์",
   "Both received frames passed their checksum.": "เฟรมที่รับมาทั้งสองเฟรมผ่าน ค่าตรวจสอบ",
   "Browser capabilities": "ความสามารถของเบราว์เซอร์",
@@ -961,5 +961,11 @@
   "Available offline": "ใช้งานแบบออฟไลน์ได้",
   "Update ready. Close all Signal Lab tabs and reopen.": "อัปเดตพร้อมแล้ว ปิดแท็บ Signal Lab ทั้งหมดแล้วเปิดแอปอีกครั้ง",
   "Lower the sender’s volume.": "ลดระดับเสียงของเครื่องส่ง",
-  "No 20.5 kHz signal detected. Try Standard.": "ไม่พบสัญญาณ 20.5 kHz ลองใช้โหมดมาตรฐาน"
+  "No 20.5 kHz signal detected. Try Standard.": "ไม่พบสัญญาณ 20.5 kHz ลองใช้โหมดมาตรฐาน",
+  "Search": "ค้นหา",
+  "No results": "ไม่พบผลลัพธ์",
+  "Install app": "ติดตั้งแอป",
+  "Browser menu → Add to Home Screen": "เมนูเบราว์เซอร์ → เพิ่มไปยังหน้าจอโฮม",
+  "Download failed. Try again.": "ดาวน์โหลดไม่สำเร็จ โปรดลองอีกครั้ง",
+  "Try the simulator": "ลองใช้ตัวจำลอง"
 }

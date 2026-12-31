@@ -140,7 +140,7 @@
   "Balanced": "संतुलित",
   "Balanced · 300 bit/s": "संतुलित · 300 bit/s",
   "Before playing EAS tones": "EAS टोन चलाने से पहले",
-  "Beta 0.3.0": "Beta 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "प्रति प्रतीक बिट",
   "Both received frames passed their checksum.": "प्राप्त दोनों फ़्रेम ने चेकसम पास किया।",
   "Browser capabilities": "ब्राउज़र क्षमताएँ",
@@ -961,5 +961,11 @@
   "Available offline": "ऑफ़लाइन उपलब्ध",
   "Update ready. Close all Signal Lab tabs and reopen.": "अपडेट तैयार है। Signal Lab के सभी टैब बंद करके ऐप फिर से खोलें।",
   "Lower the sender’s volume.": "प्रेषक डिवाइस की आवाज़ कम करें।",
-  "No 20.5 kHz signal detected. Try Standard.": "20.5 kHz का सिग्नल नहीं मिला। मानक मोड आज़माएँ।"
+  "No 20.5 kHz signal detected. Try Standard.": "20.5 kHz का सिग्नल नहीं मिला। मानक मोड आज़माएँ।",
+  "Search": "खोजें",
+  "No results": "कोई परिणाम नहीं",
+  "Install app": "ऐप इंस्टॉल करें",
+  "Browser menu → Add to Home Screen": "ब्राउज़र मेन्यू → होम स्क्रीन पर जोड़ें",
+  "Download failed. Try again.": "डाउनलोड नहीं हुआ। फिर कोशिश करें।",
+  "Try the simulator": "सिम्युलेटर आज़माएँ"
 }

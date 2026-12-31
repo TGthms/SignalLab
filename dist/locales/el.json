@@ -140,7 +140,7 @@
   "Balanced": "Ισορροπημένη",
   "Balanced · 300 bit/s": "Ισορροπημένη · 300 bit/s",
   "Before playing EAS tones": "Πριν από την αναπαραγωγή τόνων EAS",
-  "Beta 0.3.0": "Beta 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "Bit ανά σύμβολο",
   "Both received frames passed their checksum.": "Και τα δύο ληφθέντα πλαίσια πέρασαν το άθροισμα ελέγχου τους.",
   "Browser capabilities": "Δυνατότητες προγράμματος περιήγησης",
@@ -961,5 +961,11 @@
   "Available offline": "Διαθέσιμο εκτός σύνδεσης",
   "Update ready. Close all Signal Lab tabs and reopen.": "Η ενημέρωση είναι έτοιμη. Κλείστε όλες τις καρτέλες του Signal Lab και ανοίξτε ξανά την εφαρμογή.",
   "Lower the sender’s volume.": "Μειώστε την ένταση του πομπού.",
-  "No 20.5 kHz signal detected. Try Standard.": "Δεν εντοπίστηκε σήμα στα 20,5 kHz. Δοκιμάστε την τυπική λειτουργία."
+  "No 20.5 kHz signal detected. Try Standard.": "Δεν εντοπίστηκε σήμα στα 20,5 kHz. Δοκιμάστε την τυπική λειτουργία.",
+  "Search": "Αναζήτηση",
+  "No results": "Κανένα αποτέλεσμα",
+  "Install app": "Εγκατάσταση εφαρμογής",
+  "Browser menu → Add to Home Screen": "Μενού προγράμματος περιήγησης → Προσθήκη στην αρχική οθόνη",
+  "Download failed. Try again.": "Η λήψη απέτυχε. Δοκιμάστε ξανά.",
+  "Try the simulator": "Δοκιμή προσομοιωτή"
 }

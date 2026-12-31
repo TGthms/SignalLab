@@ -104,13 +104,93 @@ class WorkflowTests(unittest.TestCase):
         page.get_by_role('button', name='Run a demo').click()
         page.locator('#result').get_by_text('3 of 3 copies verified', exact=True).wait_for(timeout=15000)
 
+    def test_mobile_layout_all_locales(self):
+        page = self.page
+        page.emulate_media(reduced_motion='reduce')
+        codes = page.locator('#language option').evaluate_all('els => els.map(e => e.value)')
+        for width in (320, 390):
+            page.set_viewport_size({'width': width, 'height': 800})
+            failures = page.evaluate("""async codes => {
+                const issues = [];
+                const language = document.querySelector('#language');
+                function check(code, section) {
+                    const width = document.documentElement.scrollWidth;
+                    if (width > innerWidth + 1) {
+                        const offender = [...document.querySelectorAll('main *, .mode-nav *, footer *')].find(node => {
+                            const box = node.getBoundingClientRect();
+                            return box.width && (box.left < -1 || box.right > innerWidth + 1);
+                        });
+                        issues.push([code, section, width, offender?.id || offender?.className]);
+                    }
+                }
+                const press = selector => {
+                    const node = document.querySelector(selector);
+                    if (node.dataset.slot === 'button') node.dispatchEvent(new Event('signal-lab-press'));
+                    else node.click();
+                };
+                for (const code of codes) {
+                    await new Promise(resolve => {
+                        window.addEventListener('signal-lab-locale-change', resolve, {once:true});
+                        language.value = code;
+                        language.dispatchEvent(new Event('change'));
+                    });
+                    press('.nav[data-page=encoder]');
+                    for (const mode of ['custom','same','morse']) {
+                        press('#'+mode+'-mode');
+                        check(code, mode);
+                    }
+                    press('.nav[data-page=decoder]');
+                    check(code, 'decoder');
+                    for (const topic of document.querySelectorAll('.lesson-tabs button')) {
+                        topic.click();
+                        check(code, topic.dataset.lesson);
+                    }
+                    press('#try-channel')
+                    check(code, 'channel')
+                    press('.nav[data-page=history]');
+                    check(code, 'log');
+                }
+                return issues;
+            }""", codes)
+            self.assertFalse(failures, (width, failures[:20]))
+
+    def test_receiver_setup_and_monitor(self):
+        page = self.page
+        page.click('#signal-high')
+        page.click('.share-settings summary')
+        page.click('#prepare-receiver')
+        self.assertEqual(page.input_value('#rx-signal'), 'dbpsk:20500')
+        self.assertTrue(page.is_checked('#rx-rate-auto'))
+        page.click('#mobile-monitor summary')
+        self.assertIn('20.5', page.inner_text('#scope-frequency'))
+        page.select_option('#rx-signal', 'bfsk')
+        self.assertIn('1.2', page.inner_text('#scope-frequency'))
+        page.set_viewport_size({'width': 1200, 'height': 800})
+        page.wait_for_selector('.instrument-rail #scope')
+
+    def test_search_and_lesson_shortcuts(self):
+        page = self.page
+        page.click('.nav[data-page=learn]')
+        page.click('#try-channel')
+        self.assertTrue(page.locator('#channel h2').evaluate('el => document.activeElement === el'))
+        page.fill('#search', 'Avalanche Watch')
+        page.press('#search', 'Enter')
+        page.wait_for_selector('.event-reference[open]')
+        page.fill('#event-filter', 'Avalanche Watch')
+        self.assertEqual(page.locator('.event-reference-entry:visible').count(), 1)
+        page.fill('#event-filter', 'zzzunknown')
+        self.assertEqual(page.inner_text('#event-count'), 'No results')
+        page.fill('#event-filter', '')
+        self.assertEqual(page.locator('.event-reference-entry:visible').count(), 57)
+
     def test_mobile_actions_and_result_remain_reachable(self):
         page = self.page
         self.assertEqual(page.evaluate('document.documentElement.scrollWidth <= innerWidth'), True)
         actions = page.locator('#transmit-actions')
         self.assertEqual(actions.evaluate('(element) => getComputedStyle(element).position'), 'static')
-        self.assertGreater(actions.bounding_box()['y'], 844)
-        actions.scroll_into_view_if_needed()
+        initial_top = actions.bounding_box()['y']
+        self.assertLessEqual(page.locator('#play').bounding_box()['y'] + page.locator('#play').bounding_box()['height'], 844)
+        actions.evaluate("el => el.scrollIntoView({block:'center'})")
         for selector in ('#play', '#export', '#loopback'):
             box = page.locator(selector).bounding_box()
             self.assertIsNotNone(box)
@@ -119,7 +199,7 @@ class WorkflowTests(unittest.TestCase):
             self.assertGreaterEqual(box['y'], 0)
             self.assertLessEqual(box['y'] + box['height'], 844)
         page.evaluate('window.scrollTo(0, 0)')
-        self.assertGreater(actions.bounding_box()['y'], 844)
+        self.assertAlmostEqual(actions.bounding_box()['y'], initial_top, delta=1)
         page.get_by_role('button', name='Test in decoder').click()
         page.locator('#result').get_by_text('Hello from the other side of the room. 🌊').wait_for()
         self.assertTrue(page.locator('#result').is_visible())
@@ -417,6 +497,7 @@ class WorkflowTests(unittest.TestCase):
         page = self.page
         page.set_viewport_size({'width': 320, 'height': 690})
         page.click('.nav[data-page=learn]')
+        page.click('#try-channel')
         page.wait_for_function("document.querySelector('#decoded').textContent === 'SL'")
         page.fill('#sim-text', '你好')
         page.wait_for_function("document.querySelector('#decoded').textContent === '你好'")
@@ -449,6 +530,7 @@ class WorkflowTests(unittest.TestCase):
         page.wait_for_function("document.querySelector('#probe').textContent === 'Stop'")
         page.click('#probe')
         self.assertEqual(page.input_value('#message'), 'private draft')
+        page.click('#mobile-monitor summary')
         page.select_option('#view', 'history')
         page.click('#freeze')
         self.assertEqual(page.get_attribute('#freeze', 'aria-pressed'), 'true')
@@ -463,6 +545,7 @@ class WorkflowTests(unittest.TestCase):
         page.select_option('#language', 'fr')
         page.wait_for_function("document.documentElement.lang === 'fr'")
         page.click('.nav[data-page=learn]')
+        page.click('#try-channel')
         page.wait_for_function("document.querySelector('#decoded').textContent === 'SL'")
 
     def test_long_pcm_wav_import(self):
@@ -517,6 +600,7 @@ while(!s.done)await f.write(pcm16(s.read(24000)));await f.close();"""
         page.get_by_role('textbox', name='Message').fill('Hi')
         page.locator('#play').click()
         page.wait_for_function("document.querySelector('#play-label').textContent === 'Stop'")
+        page.wait_for_selector('#transmit-actions + #playback-timeline progress')
         page.wait_for_function("document.querySelector('#play-label').textContent === 'Transmit'", timeout=15000)
 
     def test_live_microphone_keeps_earlier_messages_visible(self):

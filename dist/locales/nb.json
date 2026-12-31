@@ -134,7 +134,7 @@
   "Balanced": "Balansert",
   "Balanced · 300 bit/s": "Balansert · 300 bit/s",
   "Before playing EAS tones": "Før du spiller av EAS-toner",
-  "Beta 0.3.0": "Beta 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "Bit per symbol",
   "Both received frames passed their checksum.": "Begge mottatte rammer besto kontrollsummen.",
   "Browser capabilities": "Nettleserfunksjoner",
@@ -961,5 +961,11 @@
   "Available offline": "Tilgjengelig uten nett",
   "Update ready. Close all Signal Lab tabs and reopen.": "Oppdateringen er klar. Lukk alle Signal Lab-faner og åpne appen igjen.",
   "Lower the sender’s volume.": "Skru ned volumet på senderen.",
-  "No 20.5 kHz signal detected. Try Standard.": "Ingen signaler på 20,5 kHz registrert. Prøv standardmodus."
+  "No 20.5 kHz signal detected. Try Standard.": "Ingen signaler på 20,5 kHz registrert. Prøv standardmodus.",
+  "Search": "Søk",
+  "No results": "Ingen treff",
+  "Install app": "Installer app",
+  "Browser menu → Add to Home Screen": "Nettlesermeny → Legg til på Hjem-skjermen",
+  "Download failed. Try again.": "Nedlasting mislyktes. Prøv igjen.",
+  "Try the simulator": "Prøv simulatoren"
 }

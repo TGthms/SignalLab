@@ -136,7 +136,7 @@
   "Balanced": "Tasapainoinen",
   "Balanced · 300 bit/s": "Tasapainoinen · 300 bit/s",
   "Before playing EAS tones": "Ennen EAS-äänien toistamista",
-  "Beta 0.3.0": "Beeta 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "Bittiä symbolissa",
   "Both received frames passed their checksum.": "Molemmat vastaanotetut kehykset läpäisivät tarkistussumman.",
   "Browser capabilities": "Selaimen ominaisuudet",
@@ -961,5 +961,11 @@
   "Available offline": "Käytettävissä ilman verkkoa",
   "Update ready. Close all Signal Lab tabs and reopen.": "Päivitys on valmis. Sulje kaikki Signal Lab -välilehdet ja avaa sovellus uudelleen.",
   "Lower the sender’s volume.": "Pienennä lähettimen äänenvoimakkuutta.",
-  "No 20.5 kHz signal detected. Try Standard.": "20,5 kHz:n signaalia ei havaittu. Kokeile vakiotilaa."
+  "No 20.5 kHz signal detected. Try Standard.": "20,5 kHz:n signaalia ei havaittu. Kokeile vakiotilaa.",
+  "Search": "Hae",
+  "No results": "Ei tuloksia",
+  "Install app": "Asenna sovellus",
+  "Browser menu → Add to Home Screen": "Selaimen valikko → Lisää aloitusnäyttöön",
+  "Download failed. Try again.": "Lataus epäonnistui. Yritä uudelleen.",
+  "Try the simulator": "Kokeile simulaattoria"
 }

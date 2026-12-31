@@ -140,7 +140,7 @@
   "Balanced": "متوازن",
   "Balanced · 300 bit/s": "متوازن · 300 بت/ث",
   "Before playing EAS tones": "قبل تشغيل نغمات EAS",
-  "Beta 0.3.0": "بيتا 0.3.0",
+  "1.0.0": "1.0.0",
   "Bits per symbol": "بتات لكل رمز",
   "Both received frames passed their checksum.": "اجتاز الإطاران المستلَمان التحقق من مجموع التحقق.",
   "Browser capabilities": "إمكانات المتصفح",
@@ -961,5 +961,11 @@
   "Available offline": "متاح دون اتصال",
   "Update ready. Close all Signal Lab tabs and reopen.": "التحديث جاهز. أغلق جميع علامات تبويب Signal Lab وأعد فتح التطبيق.",
   "Lower the sender’s volume.": "اخفض مستوى صوت جهاز الإرسال.",
-  "No 20.5 kHz signal detected. Try Standard.": "لم تُرصد إشارة بتردد ٢٠٫٥ كيلوهرتز. جرّب الوضع القياسي."
+  "No 20.5 kHz signal detected. Try Standard.": "لم تُرصد إشارة بتردد ٢٠٫٥ كيلوهرتز. جرّب الوضع القياسي.",
+  "Search": "بحث",
+  "No results": "لا توجد نتائج",
+  "Install app": "تثبيت التطبيق",
+  "Browser menu → Add to Home Screen": "قائمة المتصفح ← إضافة إلى الشاشة الرئيسية",
+  "Download failed. Try again.": "تعذّر التنزيل. حاول مرة أخرى.",
+  "Try the simulator": "جرّب المحاكي"
 }
