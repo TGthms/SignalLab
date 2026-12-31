@@ -23,6 +23,9 @@ jobs:
           git diff --exit-code -- dist/ui-navigation.mjs dist/ui-navigation.mjs.LEGAL.txt dist/heroui.min.css dist/material-symbols.svg
       - name: Verify modem and repetition protocol
         run: |
+          npm run build:offline
+          git diff --exit-code -- dist/offline-assets.js
+          node tests/instruments.test.mjs
           node tests/codec.test.mjs
           node tests/transfers.test.mjs
           node tests/locations.test.mjs

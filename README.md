@@ -29,6 +29,20 @@ Choose the interface language in the top bar: English, Español, Français, Deut
 - **Input diagnostics:** high-frequency band-energy indication, real dBFS level, tone-energy detection, auto-scaled waveform, paused-capture recovery, and a local WAV export of the last 30 seconds. The capture history is bounded and is never uploaded.
 - **Receive log:** up to 50 in-memory results from the current tab. Earlier messages in a listening session are also shown below the latest decoder result.
 
+## Workbench tools
+
+Open **Share receiver settings** on the sender. Scan the QR with a second device, start its microphone, then select **Send test** on the sender. Check for a verified `SL` on the receiving device. The probe sends one copy using the current signal and speed. The QR contains a settings URL only. A localhost URL works only on its own device, so use the HTTPS site for two-device experiments.
+
+Use the signal monitor selector to switch between the waveform, spectrum and spectrogram. Dashed lines indicate target frequencies. The spectrogram shows frequency horizontally and successive snapshots downward, with brighter bands indicating stronger components. Freeze holds the display while capture continues. Preview plots use generated samples. The live display uses analyser snapshots and is not a recording.
+
+Learn → Modem includes a silent channel simulator. It sends the short text with the selected modulation through a gain stage, optional 12 ms echo, two low-pass stages and repeatable noise. The receiver checks the resulting packet. The plots compare the same 20 ms of the opening tones. This model cannot predict device compatibility. EAS / SAME → Read a header shows the selected fields, stage durations and conventional partition positions. The grid is a schematic, not an official coverage map.
+
+## Offline use
+
+Choose **Save offline** in the footer on HTTPS or localhost and wait for **Available offline**. Use the browser’s install or Add to Home Screen command where supported. The cache includes the app, local references and every language pack. It excludes personal messages, recordings and external links. Browser speech voices may still require a connection. Close all tabs and standalone windows for this site to apply a downloaded update. Clear site data to remove the cache.
+
+After changing static assets run `npm run build:offline` and commit the regenerated asset list. The QR encoder in `dist/qr.js` is qrcode-generator 1.4.4 by Kazuhiko Arase, adapted for ES modules under the MIT license.
+
 ## Run locally
 
 Python 3 is required:
